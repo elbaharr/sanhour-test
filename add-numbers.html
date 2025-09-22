@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة رقم مهم | لوحة التحكم</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+</head>
+<body class="dashboard-page">
+
+<aside class="dashboard-sidebar">
+    <a href="index.html" class="logo">
+        <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+    </a>
+
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"  ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html"><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html" class="active" ><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+
+
+    <div class="logout-btn">
+        <a href="login.html"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+    </div>
+</aside>
+
+<main class="dashboard-main">
+    <header class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <h1>إضافة رقم مهم</h1>
+            <p>أضف رقم خدمة أو طوارئ لقرية سنهور البحرية.</p>
+        </div>
+        <a href="dashboard.html" class="btn"><i class="fas fa-arrow-left"></i> العودة للرئيسية</a>
+    </header>
+
+    <div class="form-container">
+        <h2>نموذج إضافة رقم جديد</h2>
+        <form id="add-number-form">
+            <div class="form-group">
+                <label for="label">اسم الخدمة</label>
+                <input type="text" id="label" placeholder="مثال: شرطة النجدة" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">الرقم</label>
+                <input type="text" id="phone" placeholder="مثال: 122" required>
+            </div>
+
+            <button type="submit" class="btn">إضافة الرقم</button>
+        </form>
+    </div>
+</main>
+
+<script>
+  document.getElementById("add-number-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const service_name = document.getElementById("label").value;
+    const number = document.getElementById("phone").value;
+   // const icon = document.getElementById("icon").value;
+    const token = localStorage.getItem("token");
+    console.log(service_name)
+    if (!token) {
+      alert("يجب تسجيل الدخول أولًا.");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:5000/add-number", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ service_name, number })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("تمت إضافة الرقم بنجاح");
+        document.getElementById("add-number-form").reset();
+      } else {
+        alert("فشل الإضافة: " + data.msg);
+      }
+    } catch (error) {
+      alert("حدث خطأ أثناء الإرسال");
+      console.error(error);
+    }
+  });
+</script>
+
+</body>
+</html>

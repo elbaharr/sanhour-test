@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة إعلان | لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+
+</head>
+<body class="dashboard-page">
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="logo"><img src="img/logo.png" alt="شعار"></a>
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"  ><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"  ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html" ><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"  ><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" class="active" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+        <div class="logout-btn">
+            <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h1 id="page-title">إضافة إعلان جديد</h1>
+                <p id="page-subtitle">املأ الحقول التالية لإضافة إعلان جديد للموقع.</p>
+            </div>
+            <a href="view-ad.html" class="btn"><i class="fas fa-arrow-left"></i> العودة لقائمة الإعلانات</a>
+        </header>
+
+        <div id="error-message" class="error-message" style="display: none;"></div>
+        <div id="success-message" class="success-message" style="display: none;"></div>
+        
+        <div class="form-container">
+            <form id="ad-form">
+                <div class="form-group">
+                    <label for="title">عنوان الإعلان</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="content">محتوى الإعلان</label>
+                    <textarea id="content" rows="6" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="category">التصنيف</label>
+                    <select id="category" required>
+                        <option value="" disabled selected>اختر...</option>
+                        <option value="offers">عروض وخصومات</option>
+                        <option value="urgent">إعلانات هامة</option>
+                        <option value="services">خدمات وقوافل</option>
+                        <option value="general">إعلان عام</option>
+                    </select>
+                </div>
+                 <div class="form-group">
+                    <label for="event_date_info">معلومات إضافية (اختياري)</label>
+                    <input type="text" id="event_date_info" placeholder="مثال: العرض ساري حتى 20 أغسطس">
+                </div>
+                <button type="submit" id="submit-btn" class="btn btn-primary">حفظ الإعلان</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // هذا هو كود الربط الخاص بك بدون تغيير
+        document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("ad-form");
+            const titleInput = document.getElementById("title");
+            const contentInput = document.getElementById("content");
+            const categorySelect = document.getElementById("category");
+            const eventDateInput = document.getElementById("event_date_info");
+            const submitBtn = document.getElementById("submit-btn");
+            const pageTitle = document.getElementById("page-title");
+            const pageSubtitle = document.getElementById("page-subtitle");
+            const errorMessage = document.getElementById("error-message");
+            const successMessage = document.getElementById("success-message");
+
+            const token = localStorage.getItem("token");
+            const apiBase = "http://localhost:5000";
+
+            const params = new URLSearchParams(window.location.search);
+            const adId = params.get("id");
+
+            if (!token) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (adId) {
+                pageTitle.textContent = "تعديل إعلان";
+                pageSubtitle.textContent = "قم بتعديل بيانات الإعلان وحفظها.";
+                submitBtn.textContent = "تحديث الإعلان";
+                fetchAdData(adId);
+            }
+
+            async function fetchAdData(id) {
+                try {
+                    const res = await fetch(`${apiBase}/ads`);
+                    if (!res.ok) throw new Error("فشل في تحميل بيانات الإعلان");
+                    const data = await res.json();
+                    const ad = data.find(item => item.id == id);
+                    if (!ad) throw new Error("الإعلان غير موجود");
+
+                    titleInput.value = ad.title;
+                    contentInput.value = ad.content;
+                    categorySelect.value = ad.category;
+                    eventDateInput.value = ad.event_date_info || "";
+                } catch (err) {
+                    showError(err.message);
+                }
+            }
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                hideMessages();
+
+                const payload = {
+                    title: titleInput.value.trim(),
+                    content: contentInput.value.trim(),
+                    category: categorySelect.value,
+                    event_date_info: eventDateInput.value.trim()
+                };
+
+                try {
+                    const res = await fetch(adId ? `${apiBase}/edit-ad/${adId}` : `${apiBase}/add-ad`, {
+                        method: adId ? "PUT" : "POST",
+                        headers: {
+                            "Authorization": `Bearer ${token}`,
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const result = await res.json();
+                    if (!res.ok) throw new Error(result.msg || "حدث خطأ أثناء حفظ الإعلان");
+
+                    showSuccess(adId ? "تم تحديث الإعلان بنجاح" : "تم إضافة الإعلان بنجاح");
+                    
+                    if (!adId) form.reset();
+                    else {
+                        setTimeout(() => { window.location.href = 'view-ad.html'; }, 1500);
+                    }
+                } catch (err) {
+                    showError(err.message);
+                }
+            });
+
+            function showError(msg) {
+                errorMessage.textContent = msg;
+                errorMessage.style.display = "block";
+                setTimeout(() => { errorMessage.style.display = "none"; }, 4000);
+            }
+            function showSuccess(msg) {
+                successMessage.textContent = msg;
+                successMessage.style.display = "block";
+                setTimeout(() => { successMessage.style.display = "none"; }, 3000);
+            }
+            function hideMessages() {
+                errorMessage.style.display = "none";
+                successMessage.style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>

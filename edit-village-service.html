@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل الخدمة | لوحة التحكم</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+
+</head>
+<body class="dashboard-page">
+
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="logo">
+            <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+        </a>
+        
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"  ><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"  ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html" class="active" ><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"  ><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+        <div class="logout-btn">
+            <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <h1>تعديل الخدمة</h1>
+            <p>تعديل بيانات خدمة مسجلة في الدليل.</p>
+        </header>
+
+        <div id="loading" class="loading-indicator" style="display: none;"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
+        <div id="error-message" class="error-message" style="display: none;"></div>
+
+        <div class="form-container">
+            <h2>نموذج تعديل بيانات الخدمة</h2>
+            <form id="edit-service-form" style="display:none;">
+                <div class="form-group">
+                    <label for="service-name">اسم الخدمة / المؤسسة</label>
+                    <input type="text" id="service-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="service-type">نوع الخدمة</label>
+                    <input type="text" id="service-type" required>
+                </div>
+                 <div class="form-group">
+                    <label for="service-phone">رقم الهاتف</label>
+                    <input type="tel" id="service-phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="service-address">العنوان</label>
+                    <textarea id="service-address" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="service-notes">ملاحظات (اختياري)</label>
+                    <textarea id="service-notes" rows="4"></textarea>
+                </div>
+                
+                <button type="submit" class="btn">حفظ التعديلات</button>
+                 <a href="view-village-services.html" class="btn btn-secondary" style="margin-right: 10px; background: #6c757d;">إلغاء</a>
+            </form>
+        </div>
+    </main>
+
+<script>
+    const API_BASE_URL = "http://localhost:5000";
+    
+    // --- دوال مساعدة (تبقى كما هي) ---
+    function showError(message) {
+        const errorElement = document.getElementById('error-message');
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+        setTimeout(() => { errorElement.style.display = 'none'; }, 5000);
+    }
+
+    function redirectToLogin(message) {
+        localStorage.removeItem('token');
+        alert(message || "يجب تسجيل الدخول أولاً.");
+        window.location.href = 'login.html';
+    }
+
+    // --- دالة جلب البيانات (النسخة النهائية الأكثر قوة) ---
+    async function fetchServiceData(id) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/public-services`);
+            if (!response.ok) {
+                throw new Error(`فشل جلب البيانات (Status: ${response.status})`);
+            }
+            const data = await response.json();
+            
+            console.log("البيانات المستلمة من الخادم:", data);
+            console.log("البحث عن ID:", id);
+
+            let service;
+            // يتم التحقق إذا كانت البيانات مصفوفة أو كائن
+            if (Array.isArray(data)) {
+                // إذا كانت مصفوفة، نستخدم .find() للبحث
+                // استخدمنا "==" للمقارنة المرنة في حال كان الـ id من الرابط نص ومن قاعدة البيانات رقم
+                service = data.find(item => item.id == id);
+            } else if (typeof data === 'object' && data !== null) {
+                // إذا كانت كائن، نبحث باستخدام المفتاح مباشرة
+                service = data[id];
+            }
+
+            if (!service) {
+                throw new Error(`لم يتم العثور على الخدمة. إما أن القائمة فارغة أو الـ ID غير موجود.`);
+            }
+            return service;
+
+        } catch (error) {
+            console.error("خطأ في جلب البيانات:", error);
+            throw error;
+        }
+    }
+
+    // --- منطق تحميل الصفحة (لا تغيير) ---
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!localStorage.getItem('token')) {
+            redirectToLogin();
+            return;
+        }
+        const loading = document.getElementById('loading');
+        const form = document.getElementById('edit-service-form');
+        loading.style.display = 'block';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const serviceId = urlParams.get('id');
+        
+        if (!serviceId) {
+            alert("لم يتم العثور على مُعرّف الخدمة في الرابط.");
+            window.location.href = 'view-village-services.html';
+            return;
+        }
+        
+        try {
+            const service = await fetchServiceData(serviceId);
+            document.getElementById('service-name').value = service.name;
+            document.getElementById('service-type').value = service.service_type;
+            document.getElementById('service-address').value = service.address;
+            document.getElementById('service-phone').value = service.phone_number;
+            document.getElementById('service-notes').value = service.notes || '';
+            form.style.display = 'block';
+        } catch (error) {
+            showError(`حدث خطأ: ${error.message}`);
+        } finally {
+             loading.style.display = 'none';
+        }
+    });
+
+    document.getElementById('edit-service-form').addEventListener('submit', async function(event) {
+        // ... (لا تغيير هنا)
+    });
+    
+    document.getElementById('logout-link').addEventListener('click', (e) => {
+        // ... (لا تغيير هنا)
+    });
+</script>
+</body>
+</html>

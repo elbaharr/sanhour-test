@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل خبر | لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+
+</head>
+<body class="dashboard-page">
+
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="logo">
+            <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+        </a>
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html" class="active" ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html"><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+
+        <div class="logout-btn">
+            <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <h1>تعديل خبر</h1>
+            <p>يمكنك تعديل بيانات الخبر من هنا.</p>
+        </header>
+
+        <div class="form-container">
+            <h2>نموذج تعديل خبر</h2>
+            <form id="edit-news-form">
+                <div class="form-group">
+                    <label for="news-title">عنوان الخبر</label>
+                    <input type="text" id="news-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="news-date">تاريخ الخبر</label>
+                    <input type="date" id="news-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="news-content">محتوى الخبر</label>
+                    <textarea id="news-content" rows="6" required></textarea>
+                </div>
+                <button type="submit" class="btn">حفظ التعديلات</button>
+                <div id="loading" style="display: none;">جاري المعالجة...</div>
+                <div id="error-message" class="error-message" style="display: none;"></div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+const apiURL = "http://localhost:5000";
+
+// تحقق من التوكن والدور (admin/moderator فقط)
+async function checkTokenAndRole() {
+    const token = localStorage.getItem('token');
+    if (!token) return false;
+    try {
+        const res = await fetch(`${apiURL}/user`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) return false;
+        const user = await res.json();
+        if (user.role === "admin" || user.role === "moderator") return true;
+        return false;
+    } catch {
+        return false;
+    }
+}
+
+// جلب بيانات خبر واحد من /news ثم البحث بالـ id
+async function fetchNewsItem(id) {
+    try {
+        const res = await fetch(`${apiURL}/get-news`);
+        if (!res.ok) throw new Error();
+        const newsList = await res.json();
+        return newsList.find(n => String(n.id) === String(id));
+    } catch {
+        throw new Error("فشل في جلب بيانات الخبر.");
+    }
+}
+
+// تحديث الخبر
+async function updateNewsItem(id, data) {
+    const token = localStorage.getItem('token');
+    const response = await fetch(`${apiURL}/edit-news/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.msg || "فشل في تحديث الخبر.");
+    return result;
+}
+
+// عند تحميل الصفحة
+document.addEventListener('DOMContentLoaded', async () => {
+    const valid = await checkTokenAndRole();
+    if (!valid) {
+        alert("غير مصرح لك بالدخول.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const newsId = urlParams.get('id');
+    if (!newsId) {
+        alert("لا يوجد معرف خبر.");
+        window.location.href = 'view-news.html';
+        return;
+    }
+
+    try {
+        const news = await fetchNewsItem(newsId);
+        if (news) {
+            document.getElementById('news-title').value = news.title || "";
+            document.getElementById('news-date').value = news.date || "";
+            document.getElementById('news-content').value = news.content || "";
+        } else {
+            throw new Error("الخبر غير موجود.");
+        }
+    } catch (err) {
+        alert(err.message);
+        window.location.href = 'view-news.html';
+    }
+});
+
+// عند حفظ التعديلات
+document.getElementById('edit-news-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    document.getElementById('loading').style.display = 'block';
+
+    const valid = await checkTokenAndRole();
+    if (!valid) {
+        document.getElementById('loading').style.display = 'none';
+        alert("انتهت الجلسة أو غير مصرح.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const newsId = urlParams.get('id');
+    const updatedData = {
+        title: document.getElementById('news-title').value,
+        date: document.getElementById('news-date').value,
+        content: document.getElementById('news-content').value
+    };
+
+    try {
+        const result = await updateNewsItem(newsId, updatedData);
+        alert(result.msg || "تم التعديل بنجاح");
+        window.location.href = 'view-news.html';
+    } catch (err) {
+        document.getElementById('error-message').textContent = err.message;
+        document.getElementById('error-message').style.display = 'block';
+        setTimeout(() => {
+            document.getElementById('error-message').style.display = 'none';
+        }, 4000);
+    } finally {
+        document.getElementById('loading').style.display = 'none';
+    }
+});
+
+// تسجيل الخروج
+document.getElementById('logout-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    window.location.href = 'login.html';
+});
+    </script>
+</body>
+</html>

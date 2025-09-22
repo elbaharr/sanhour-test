@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عرض الرسائل | لوحة التحكم</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+</head>
+<body class="dashboard-page">
+
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="logo"><img src="img/logo.png" alt="شعار موقع سنهور البحرية"></a>
+      
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"  ><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"  ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html"  ><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html" class="active" ><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"  ><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+
+      <div class="logout-btn">
+          <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <h1>عرض الرسائل</h1>
+            <p>الرسائل الواردة من نموذج "اتصل بنا" في الموقع.</p>
+        </header>
+
+        <div id="messages-list">
+            <p style="text-align: center; padding: 20px;"><i class="fas fa-spinner fa-spin"></i> جاري تحميل الرسائل...</p>
+        </div>
+    </main>
+    
+<script>
+    const API_BASE_URL = "http://localhost:5000";
+    const messagesList = document.getElementById("messages-list");
+
+    function redirectToLogin(message) {
+        localStorage.clear();
+        alert(message || "جلسة منتهية، يرجى تسجيل الدخول.");
+        window.location.href = 'login.html';
+    }
+
+    async function fetchMessages(token) {
+        try {
+            const res = await fetch(`${API_BASE_URL}/get-messages`, {
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+
+            if (res.status === 401) {
+                redirectToLogin("غير مصرح لك بالدخول أو انتهت صلاحية الجلسة.");
+                return;
+            }
+            if (!res.ok) {
+                throw new Error(`فشل جلب الرسائل (Status: ${res.status})`);
+            }
+            
+            const messages = await res.json();
+            if (!Array.isArray(messages) || messages.length === 0) {
+                messagesList.innerHTML = "<p class='empty-message'>لا توجد رسائل لعرضها حاليًا.</p>";
+                return;
+            }
+
+            messagesList.innerHTML = ""; 
+            
+            // ✅ **الحل لمشكلة الترتيب: يتم عكس ترتيب المصفوفة لعرض الأحدث أولاً**
+            messages.reverse().forEach((msg) => {
+                const messageCard = document.createElement("div");
+                messageCard.className = "message-card";
+                messageCard.dataset.messageId = msg.id;
+                const date = new Date(msg.created_at).toLocaleString("ar-EG", { dateStyle: 'long', timeStyle: 'short' });
+                messageCard.innerHTML = `
+                    <div class="message-header">
+                        <div class="sender-details">
+                            <h3>${msg.name} <span class="message-type">(${msg.message_type})</span></h3>
+                            <div class="sender-info">
+                                ${msg.phone_number ? `<a href="tel:${msg.phone_number}">${msg.phone_number}</a>` : ""}
+                                ${msg.email ? `<span> &bull; <a href="mailto:${msg.email}">${msg.email}</a></span>` : ""}
+                            </div>
+                        </div>
+                        <span class="message-date">${date}</span>
+                    </div>
+                    <div class="message-body"><p>${msg.message.replace(/\n/g, '<br>')}</p></div>
+                    <div class="message-actions">
+                        <button class="action-btn btn-delete" data-id="${msg.id}">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </div>`;
+                messagesList.appendChild(messageCard);
+            });
+        } catch (err) {
+            messagesList.innerHTML = `<p class='error-message'><b>خطأ:</b> ${err.message}</p>`;
+        }
+    }
+
+    async function deleteMessage(id, token) {
+        if (!confirm("هل أنت متأكد من حذف هذه الرسالة نهائيًا؟")) return;
+        try {
+            // ✅ **الحل لمشكلة الحذف: استخدام المسار الصحيح وهو /contact/:id**
+            const res = await fetch(`${API_BASE_URL}/contact/${id}`, {
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+
+            if(res.status === 401) { redirectToLogin(); return; }
+            
+            const result = await res.json();
+            if (!res.ok) { 
+                throw new Error(result.msg || "فشل حذف الرسالة."); 
+            }
+            
+            alert(result.msg || "تم حذف الرسالة بنجاح.");
+            const cardToRemove = document.querySelector(`.message-card[data-message-id='${id}']`);
+            if(cardToRemove) {
+                cardToRemove.remove();
+            }
+        } catch (err) {
+            alert(`حدث خطأ: ${err.message}`);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const token = localStorage.getItem("token");
+        if (!token) {
+            redirectToLogin("غير مصرح لك بالدخول.");
+            return;
+        }
+        fetchMessages(token);
+        
+        messagesList.addEventListener('click', (event) => {
+            const deleteButton = event.target.closest('.btn-delete');
+            if (deleteButton) {
+                const messageId = deleteButton.dataset.id;
+                deleteMessage(messageId, token);
+            }
+        });
+    });
+
+    document.getElementById('logout-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        redirectToLogin('تم تسجيل الخروج بنجاح.');
+    });
+</script>
+
+</body>
+</html>

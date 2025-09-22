@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل بيانات صنايعي | لوحة التحكم</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="dashboard-page">
+
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="logo">
+            <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+        </a>
+        
+        <nav class="dashboard-nav">
+            <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+            <a href="view-craftsmen.html" class="active"><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+            <a href="view-shops.html"><i class="fas fa-store"></i> إدارة المحلات</a>
+            <a href="view-news.html"><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+            <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+            <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        </nav>
+
+        <div class="logout-btn">
+            <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h1>تعديل بيانات صنايعي</h1>
+                <p>قم بتحديث بيانات الصنايعي المسجلة في الدليل.</p>
+            </div>
+             <a href="view-craftsmen.html" class="btn"><i class="fas fa-arrow-left"></i> العودة للقائمة</a>
+        </header>
+
+        <div id="loading" class="loading-indicator" style="display: none;"><i class="fas fa-spinner fa-spin"></i> جاري تحميل البيانات...</div>
+        <div id="error-message" class="error-message" style="display: none;"></div>
+
+        <div class="form-container">
+            <h2>نموذج تعديل بيانات الصنايعي</h2>
+            <form id="edit-craftsman-form" style="display:none;">
+                <div class="form-group">
+                    <label for="craftsman-name">اسم الصنايعي</label>
+                    <input type="text" id="craftsman-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="craftsman-profession">المهنة</label>
+                    <select id="craftsman-profession" required>
+                        <option value="" disabled>اختر المهنة</option>
+                        <option value="كهربائي">كهربائي</option>
+                        <option value="سباك">سباك</option>
+                        <option value="نجار">نجار</option>
+                        <option value="حداد">حداد</option>
+                        <option value="نقاش">نقاش</option>
+                        <option value="other">أخرى (اكتب المهنة)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="other-profession-group" style="display: none;">
+                    <label for="other-profession">اكتب المهنة</label>
+                    <input type="text" id="other-profession" placeholder="مثلاً: فني تكييف">
+                </div>
+
+                <div class="form-group">
+                    <label for="craftsman-phone">رقم الهاتف</label>
+                    <input type="tel" id="craftsman-phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="craftsman-description">وصف مختصر (اختياري)</label>
+                    <textarea id="craftsman-description" rows="4"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE_URL = "http://localhost:5000";
+        const token = localStorage.getItem('token');
+        
+        const loadingIndicator = document.getElementById('loading');
+        const errorMessage = document.getElementById('error-message');
+        const form = document.getElementById('edit-craftsman-form');
+
+        const professionSelect = document.getElementById("craftsman-profession");
+        const otherProfessionGroup = document.getElementById("other-profession-group");
+        const otherProfessionInput = document.getElementById("other-profession");
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => { errorMessage.style.display = 'none'; }, 5000);
+        }
+
+        function redirectToLogin(message) {
+            localStorage.clear();
+            alert(message || "يجب تسجيل الدخول أولاً.");
+            window.location.href = 'login.html';
+        }
+
+        async function fetchCraftsmanData(id) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/craftsmen`);
+                if (!response.ok) throw new Error('فشل في جلب قائمة الصنايعية');
+                
+                const craftsmen = await response.json();
+                const craftsman = craftsmen.find(c => c.id == id);
+                return craftsman;
+            } catch (error) {
+                console.error("خطأ في جلب البيانات:", error);
+                throw error;
+            }
+        }
+
+        async function updateCraftsman(id, data) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/edit-craftsmen/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.status === 401) {
+                    redirectToLogin("انتهت صلاحية الجلسة.");
+                    return null;
+                }
+                
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.msg || "حدث خطأ أثناء تحديث البيانات.");
+                }
+                return result;
+            } catch (error) {
+                console.error("خطأ في تحديث البيانات:", error);
+                throw error;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!token) { redirectToLogin(); return; }
+
+            loadingIndicator.style.display = 'block';
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const craftsmanId = urlParams.get('id');
+            
+            if (!craftsmanId) {
+                alert("لم يتم العثور على مُعرّف الصنايعي.");
+                window.location.href = 'view-craftsmen.html';
+                return;
+            }
+            
+            try {
+                const craftsman = await fetchCraftsmanData(craftsmanId);
+                
+                if (craftsman) {
+                    document.getElementById('craftsman-name').value = craftsman.name;
+                    document.getElementById('craftsman-phone').value = craftsman.phone_number;
+                    document.getElementById('craftsman-description').value = craftsman.description || '';
+
+                    const professionValue = craftsman.profession;
+                    const isStandardProfession = Array.from(professionSelect.options).some(opt => opt.value === professionValue);
+
+                    if (isStandardProfession) {
+                        professionSelect.value = professionValue;
+                    } else {
+                        professionSelect.value = "other";
+                        otherProfessionGroup.style.display = 'block';
+                        otherProfessionInput.value = professionValue;
+                    }
+                    
+                    form.style.display = 'block';
+                } else {
+                    throw new Error('لم يتم العثور على الصنايعي المحدد.');
+                }
+            } catch (error) {
+                showError(`حدث خطأ أثناء جلب البيانات: ${error.message}`);
+                setTimeout(() => window.location.href = 'view-craftsmen.html', 3000);
+            } finally {
+                loadingIndicator.style.display = 'none';
+            }
+        });
+        
+        professionSelect.addEventListener("change", () => {
+            if (professionSelect.value === "other") {
+                otherProfessionGroup.style.display = "block";
+            } else {
+                otherProfessionGroup.style.display = "none";
+                otherProfessionInput.value = "";
+            }
+        });
+
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            loadingIndicator.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري حفظ التعديلات...';
+            loadingIndicator.style.display = 'block';
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const craftsmanId = urlParams.get('id');
+
+            const profession = professionSelect.value === "other" ? otherProfessionInput.value : professionSelect.value;
+            
+            const updatedData = {
+                name: document.getElementById('craftsman-name').value,
+                profession: profession,
+                phone_number: document.getElementById('craftsman-phone').value,
+                description: document.getElementById('craftsman-description').value
+            };
+            
+            try {
+                const result = await updateCraftsman(craftsmanId, updatedData);
+                if (result) {
+                    alert(result.msg || "تم تحديث البيانات بنجاح!");
+                    window.location.href = 'view-craftsmen.html';
+                }
+            } catch (error) {
+                showError(`فشل تحديث البيانات: ${error.message}`);
+            } finally {
+                loadingIndicator.style.display = 'none';
+            }
+        });
+        
+        document.getElementById('logout-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>

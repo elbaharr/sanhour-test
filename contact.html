@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اتصل بنا | سنهور البحرية</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+</head>
+<body class="sub-page">
+
+  <header id="main-header">
+        <nav class="container">
+             <a href="index.html" class="logo">
+                <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+            </a>
+            <ul class="nav-links">
+              <li><a href="index.html#services">الخدمات</a></li>
+              <li><a href="index.html#about">عن القرية</a></li>
+              <li><a href="news.html">آخر الأخبار</a></li>
+              <li><a href="craftsman.html">الصنايعية</a></li>
+              <li><a href="shops.html">المحلات</a></li>
+              <li><a href="contact.html">اتصل بنا</a></li>
+              <li><a href="register.html">تسجيل</a></li>
+              <li><a href="login.html">تسجيل الدخول</a></li>
+
+              <li><button id="theme-toggle" class="theme-toggle-btn"><i class="fas fa-moon"></i></button></li>
+            </ul>
+            <div class="menu-toggle"><i class="fas fa-bars"></i></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="section-padding">
+            <div class="container">
+                <div class="login-hero">
+                    <h1>تواصل معنا</h1>
+                    <p>نحن نهتم برأيك ونسعد بمساعدتك في أي وقت!</p>
+                </div>
+                <div class="form-container login-card">
+                    <form id="contact-form">
+                        <div class="form-group">
+                            <label for="name">الاسم</label>
+                            <input type="text" id="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone_number">رقم الهاتف</label>
+                            <input type="tel" id="phone_number">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">البريد الإلكتروني (اختياري)</label>
+                            <input type="email" id="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="message_type">نوع الرسالة</label>
+                            <select id="message_type" required>
+                                <option value="" disabled selected>اختر نوع الرسالة</option>
+                                <option value="اقتراح">اقتراح</option>
+                                <option value="إضافة">إضافة</option>
+                                <option value="شكوى">شكوى</option>
+                                <option value="ملاحظة">ملاحظة</option>
+                                <option value="أخرى">أخرى</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">رسالتك</label>
+                            <textarea id="message" rows="6" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="submit-btn">إرسال الرسالة</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+      <div class="container">
+          <div class="footer-content">
+              <div class="footer-col">
+                  <h3>سنهور البحرية</h3>
+                  <p>دليلك الشامل لقرية سنهور البحرية.</p>
+              </div>
+              <div class="footer-col">
+                  <h3>روابط سريعة</h3>
+                  <ul>
+                      <li><a href="#services">خدماتنا</a></li>
+                      <li><a href="#about">عن القرية</a></li>
+                      <li><a href="news.html">الأخبار</a></li>
+                      <li><a href="contact.html">اتصل بنا</a></li>
+                  </ul>
+              </div>
+              <div class="footer-col">
+                  <h3>تواصل معنا</h3>
+                  <p><i class="fas fa-map-marker-alt"></i> سنهور البحرية، الفيوم، مصر</p>
+                  <p><i class="fas fa-phone"></i> 01127594310</p>
+                  <p><i class="fas fa-envelope"></i> aana1724@gmail.com</p>
+              </div>
+          </div>
+          <div class="footer-bottom">
+            <p>
+                جميع الحقوق محفوظة &copy; 2025 - موقع قرية سنهور البحرية <br>
+                تم التطوير بواسطة <a href="developer.html" style="color: #fff; text-decoration: underline;">عبدالرحمن محمد</a>
+            </p>
+        </div>
+      </div>
+  </footer>
+
+    <script src="script.js"></script>
+    <script>
+    const API_BASE_URL = "http://localhost:5000";
+
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submit-btn');
+
+      // تجميع البيانات بالأسماء الصحيحة التي يتوقعها الخادم
+      const payload = {
+          name: document.getElementById('name').value.trim(),
+          phone_number: document.getElementById('phone_number').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          message_type: document.getElementById('message_type').value,
+          message: document.getElementById('message').value.trim()
+      };
+
+      // التحقق من الحقول المطلوبة
+      if (!payload.name || !payload.message_type || !payload.message) {
+        alert('يرجى ملء الحقول المطلوبة (الاسم، نوع الرسالة، والرسالة).');
+        return;
+      }
+      
+      try {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+        
+        // استخدام المسار الصحيح لإرسال الرسالة
+        const response = await fetch(`${API_BASE_URL}/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          alert(result.msg || 'تم إرسال رسالتك بنجاح!');
+          document.getElementById('contact-form').reset();
+        } else {
+          throw new Error(result.msg || 'فشل إرسال الرسالة.');
+        }
+      } catch (error) {
+        alert('حدث خطأ: ' + error.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'إرسال الرسالة';
+      }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل خدمة طبية | لوحة التحكم</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+</head>
+<body class="dashboard-page">
+
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="logo">
+            <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+        </a>
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html" class="active" ><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html"><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+
+        <div class="logout-btn">
+            <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <h1>تعديل خدمة طبية</h1>
+            <p>تعديل بيانات خدمة طبية مسجلة في الموقع.</p>
+        </header>
+
+        <a href="view-medical.html" class="btn" style="margin-bottom: 20px;"><i class="fas fa-arrow-left"></i> العودة لقائمة الخدمات</a>
+
+        <div class="form-container">
+            <h2>نموذج تعديل الخدمة</h2>
+            <form id="edit-medical-form">
+                <div class="form-group">
+                    <label for="medical-name">اسم الخدمة</label>
+                    <input type="text" id="medical-name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="medical-type">نوع الخدمة</label>
+                    <select id="medical-type" required>
+                        <option value="clinic">عيادة</option>
+                        <option value="pharmacy">صيدلية</option>
+                        <option value="hospital">مستشفى</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="medical-specialization">التخصص</label>
+                    <input type="text" id="medical-specialization" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="medical-phone">رقم الهاتف</label>
+                    <input type="tel" id="medical-phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="medical-address">العنوان</label>
+                    <input type="text" id="medical-address">
+                </div>
+                
+                <button type="submit" class="btn">حفظ التعديلات</button>
+                <div id="loading" style="display: none; margin-top: 15px;">جاري المعالجة...</div>
+                <div id="error-message" class="error-message" style="display: none; margin-top: 15px;"></div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const apiURL = "http://localhost:5000";
+        
+        // ======== دوال مساعدة (من ملفاتك) ========
+        async function checkTokenValidity() {
+            const token = localStorage.getItem('token');
+            if (!token) return false;
+            try {
+                const response = await fetch(`${apiURL}/user`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                return response.ok;
+            } catch (error) {
+                console.error("Token check error:", error);
+                return false;
+            }
+        }
+        
+        function showError(message) {
+            const errorElement = document.getElementById('error-message');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            setTimeout(() => {
+                errorElement.style.display = 'none';
+            }, 5000);
+        }
+        
+        function redirectToLogin(message) {
+            localStorage.removeItem('token');
+            alert(message || "يجب تسجيل الدخول أولاً.");
+            window.location.href = 'login.html';
+        }
+        
+        // ======== دوال خاصة بالصفحة ========
+
+        // دالة لجلب بيانات الخدمة الطبية
+        async function fetchMedicalData(id, token) {
+            try {
+                // تم إضافة التوكن هنا بناءً على تجاربنا السابقة
+                const response = await fetch(`${apiURL}/get-medicals`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.status === 401) redirectToLogin();
+                if (!response.ok) throw new Error('فشل في جلب قائمة الخدمات الطبية');
+                
+                const medicals = await response.json();
+                return medicals.find(m => m.id == id);
+            } catch (error) {
+                console.error("خطأ في جلب البيانات:", error);
+                throw error;
+            }
+        }
+        
+        // دالة لتحديث بيانات الخدمة الطبية
+        async function updateMedical(id, data, token) {
+            try {
+                const response = await fetch(`${apiURL}/edit-medicals/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.status === 401) {
+                    redirectToLogin("انتهت صلاحية الجلسة.");
+                    return null;
+                }
+                
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.msg || "حدث خطأ أثناء تحديث البيانات.");
+                }
+                
+                return result;
+            } catch (error) {
+                console.error("خطأ في تحديث البيانات:", error);
+                throw error;
+            }
+        }
+        
+        // ======== التشغيل عند تحميل الصفحة ========
+        document.addEventListener('DOMContentLoaded', async () => {
+            const isTokenValid = await checkTokenValidity();
+            if (!isTokenValid) {
+                redirectToLogin();
+                return;
+            }
+            
+            const token = localStorage.getItem('token');
+            const urlParams = new URLSearchParams(window.location.search);
+            const medicalId = urlParams.get('id');
+            
+            if (!medicalId) {
+                alert("لم يتم العثور على مُعرّف الخدمة.");
+                window.location.href = 'view-medical.html';
+                return;
+            }
+            
+            try {
+                const medical = await fetchMedicalData(medicalId, token);
+                
+                if (medical) {
+                    document.getElementById('medical-name').value = medical.name;
+                    document.getElementById('medical-type').value = medical.type;
+                    document.getElementById('medical-specialization').value = medical.specialization;
+                    document.getElementById('medical-phone').value = medical.phone_number;
+                    document.getElementById('medical-address').value = medical.address || '';
+                } else {
+                    throw new Error('لم يتم العثور على الخدمة المحددة.');
+                }
+            } catch (error) {
+                alert(`حدث خطأ أثناء جلب البيانات: ${error.message}`);
+                window.location.href = 'view-medical.html';
+            }
+        });
+        
+        // معالجة إرسال النموذج
+        document.getElementById('edit-medical-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const loadingElement = document.getElementById('loading');
+            loadingElement.style.display = 'block';
+            
+            const isTokenValid = await checkTokenValidity();
+            if (!isTokenValid) {
+                loadingElement.style.display = 'none';
+                redirectToLogin("انتهت صلاحية الجلسة.");
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            const urlParams = new URLSearchParams(window.location.search);
+            const medicalId = urlParams.get('id');
+            
+            const updatedData = {
+                name: document.getElementById('medical-name').value,
+                type: document.getElementById('medical-type').value,
+                specialization: document.getElementById('medical-specialization').value,
+                phone_number: document.getElementById('medical-phone').value,
+                address: document.getElementById('medical-address').value
+            };
+            
+            try {
+                const result = await updateMedical(medicalId, updatedData, token);
+                if (result) {
+                    alert(result.msg || "تم تحديث البيانات بنجاح!");
+                    window.location.href = 'view-medical.html';
+                }
+            } catch (error) {
+                loadingElement.style.display = 'none';
+                showError(`فشل تحديث البيانات: ${error.message}`);
+            }
+        });
+        
+        // تسجيل الخروج
+        document.getElementById('logout-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>

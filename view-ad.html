@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الإعلانات | لوحة التحكم</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+
+</head>
+<body class="dashboard-page">
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="logo"><img src="img/logo.png" alt="شعار"></a>
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"  ><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"  ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html" ><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"  ><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" class="active" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+        <div class="logout-btn">
+            <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <h1>إدارة الإعلانات</h1>
+                <p>عرض، تعديل، وحذف إعلانات الموقع.</p>
+            </div>
+            <a href="edit-ad.html" class="btn btn-primary"><i class="fas fa-plus"></i> إضافة إعلان جديد</a>
+        </header>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>العنوان</th><th>التصنيف</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="ads-table-body"></tbody>
+            </table>
+        </div>
+    </main>
+    
+    <script>
+        // هذا هو كود الربط الخاص بك بدون تغيير
+        document.addEventListener("DOMContentLoaded", () => {
+            const adsTableBody = document.getElementById("ads-table-body");
+            const token = localStorage.getItem("token"); 
+            const apiBase = "http://localhost:5000";
+
+            if (!token) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            async function fetchAds() {
+                try {
+                    const res = await fetch(`${apiBase}/ads`);
+                    if (!res.ok) throw new Error("فشل في جلب الإعلانات");
+                    const ads = await res.json();
+                    renderAds(ads);
+                } catch (err) {
+                    adsTableBody.innerHTML = `<tr><td colspan="5" style="color:red;">${err.message}</td></tr>`;
+                }
+            }
+
+            function renderAds(ads) {
+                if (!ads.length) {
+                    adsTableBody.innerHTML = `<tr><td colspan="5">لا توجد إعلانات حالياً</td></tr>`;
+                    return;
+                }
+                adsTableBody.innerHTML = ads.map(ad => `
+                    <tr>
+                        <td>${ad.title}</td>
+                        <td>${getCategoryName(ad.category)}</td>
+                        <td>${ad.status || "غير محدد"}</td>
+                        <td>${formatDate(ad.created_at)}</td>
+                        <td class="actions">
+                            <a href="manage-ad.html?id=${ad.id}" class="action-btn btn-edit"><i class="fas fa-edit"></i> تعديل</a>
+                            <button class="action-btn btn-delete" onclick="deleteAd(${ad.id})"><i class="fas fa-trash"></i> حذف</button>
+                        </td>
+                    </tr>
+                `).join("");
+            }
+
+            function getCategoryName(cat) {
+                switch(cat) {
+                    case "offers": return "عروض وخصومات";
+                    case "urgent": return "إعلانات هامة";
+                    case "services": return "خدمات وقوافل";
+                    case "general": return "إعلان عام";
+                    default: return "غير معروف";
+                }
+            }
+
+            function formatDate(dateStr) {
+                return new Date(dateStr).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
+            }
+
+            window.deleteAd = async function(id) {
+                if (!confirm("هل أنت متأكد أنك تريد حذف هذا الإعلان؟")) return;
+                try {
+                    const res = await fetch(`${apiBase}/delete-ad/${id}`, {
+                        method: "DELETE",
+                        headers: { "Authorization": `Bearer ${token}` }
+                    });
+                    const result = await res.json();
+                    if (!res.ok) throw new Error(result.msg || "فشل في حذف الإعلان");
+                    alert("تم حذف الإعلان بنجاح");
+                    fetchAds();
+                } catch (err) {
+                    alert(err.message);
+                }
+            }
+
+            fetchAds();
+        });
+    </script>
+</body>
+</html>

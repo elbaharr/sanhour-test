@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الخدمات الطبية | لوحة التحكم</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+</head>
+<body class="dashboard-page">
+
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="logo">
+            <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+        </a>
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html" class="active" ><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html"><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+
+        <div class="logout-btn">
+            <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <div>
+                <h1>إدارة الخدمات الطبية</h1>
+                <p>عرض، تعديل، وحذف الخدمات الطبية المسجلة في الموقع.</p>
+            </div>
+            <a href="dashboard.html" class="btn"><i class="fas fa-arrow-left"></i> العودة للرئيسية</a>
+        </header>
+
+        <a href="add-medical.html" class="btn"><i class="fas fa-plus"></i> إضافة خدمة طبية جديدة</a>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>النوع</th>
+                        <th>التخصص</th>
+                        <th>الهاتف</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="medical-table-body">
+                    </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        const apiURL = "http://localhost:5000";
+
+        // دالة مساعدة لترجمة النوع
+        function translateType(type) {
+            const types = {
+                "clinic": "عيادة",
+                "pharmacy": "صيدلية",
+                "hospital": "مستشفى"
+            };
+            return types[type] || type;
+        }
+
+        // دالة جلب وعرض الخدمات الطبية
+        async function fetchMedicals() {
+            const tableBody = document.getElementById("medical-table-body");
+            const token = localStorage.getItem("token");
+
+            // التحقق من وجود التوكن قبل إرسال الطلب
+            if (!token) {
+                alert("يجب تسجيل الدخول أولاً.");
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">جاري تحميل البيانات...</td></tr>';
+
+            try {
+                // تم إضافة Authorization Header هنا
+                const res = await fetch(`${apiURL}/get-medicals`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.status === 401) {
+                    alert("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.");
+                    window.location.href = 'login.html';
+                    return;
+                }
+                if (!res.ok) {
+                    throw new Error("فشل في تحميل البيانات من الخادم.");
+                }
+
+                const data = await res.json();
+                tableBody.innerHTML = ""; // تفريغ الجدول
+
+                if (data.length === 0) {
+                     tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">لا توجد خدمات طبية مسجلة حاليًا.</td></tr>';
+                     return;
+                }
+
+                data.forEach(service => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${service.name}</td>
+                        <td>${translateType(service.type)}</td>
+                        <td>${service.specialization}</td>
+                        <td>${service.phone_number}</td>
+                        <td>
+                            <a href="edit-medical.html?id=${service.id}" class="action-btn btn-edit"><i class="fas fa-edit"></i> تعديل</a>
+                            <button class="action-btn btn-delete" onclick="deleteMedical(${service.id})"><i class="fas fa-trash"></i> حذف</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (err) {
+                tableBody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: red;">${err.message}</td></tr>`;
+                console.error(err);
+            }
+        }
+
+        // دالة حذف خدمة طبية
+        async function deleteMedical(id) {
+            const confirmDelete = confirm("هل أنت متأكد من حذف هذه الخدمة؟");
+            if (!confirmDelete) return;
+
+            const token = localStorage.getItem("token");
+            if (!token) {
+                alert("يجب تسجيل الدخول لتنفيذ هذا الإجراء.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${apiURL}/delete-medicals/${id}`, {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+
+                const result = await res.json();
+
+                if (res.ok) {
+                    alert("تم حذف الخدمة بنجاح");
+                    fetchMedicals(); // إعادة تحميل الجدول بعد الحذف
+                } else {
+                    alert("فشل الحذف: " + (result.msg || "خطأ غير معروف"));
+                }
+            } catch (err) {
+                alert("حدث خطأ أثناء محاولة الحذف.");
+                console.error(err);
+            }
+        }
+
+        // تسجيل الخروج
+        document.getElementById('logout-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        });
+
+        // تحميل البيانات عند فتح الصفحة
+        window.onload = fetchMedicals;
+    </script>
+
+</body>
+</html>

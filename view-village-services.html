@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة خدمات القرية | لوحة التحكم</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+
+</head>
+<body class="dashboard-page">
+
+<aside class="dashboard-sidebar">
+    <a href="index.html" class="logo">
+        <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+    </a>
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"  ><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"  ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html" class="active" ><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"  ><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+    <div class="logout-btn">
+        <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+    </div>
+</aside>
+
+<main class="dashboard-main">
+    <header class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <h1>إدارة خدمات القرية</h1>
+            <p>عرض، تعديل، وحذف خدمات القرية المسجلة.</p>
+        </div>
+        <a href="add-village-service.html" class="btn"><i class="fas fa-plus"></i> إضافة خدمة جديدة</a>
+    </header>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>نوع الخدمة</th>
+                    <th>العنوان</th>
+                    <th>رقم الهاتف</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="services-table-body">
+                <tr><td colspan="5" style="text-align: center;"><i class="fas fa-spinner fa-spin"></i> جاري تحميل البيانات...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+    const API_BASE_URL = "http://localhost:5000";
+
+    async function fetchAndDisplayServices() {
+        const container = document.getElementById("services-table-body");
+        try {
+            const res = await fetch(`${API_BASE_URL}/public-services`);
+            if (!res.ok) throw new Error("فشل في جلب البيانات");
+            const data = await res.json();
+
+            // الـ API يرجع كائن، يجب تحويله إلى مصفوفة للتعامل معه
+            const servicesArray = Object.keys(data).map(key => ({ id: key, ...data[key] }));
+
+            container.innerHTML = ""; // مسح رسالة التحميل
+
+            if (servicesArray.length === 0) {
+                container.innerHTML = '<tr><td colspan="5">لا توجد خدمات مسجلة حالياً.</td></tr>';
+                return;
+            }
+
+            servicesArray.forEach(service => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${service.name || 'غير متوفر'}</td>
+                    <td>${service.service_type || 'غير متوفر'}</td>
+                    <td>${service.address || 'غير متوفر'}</td>
+                    <td>${service.phone_number || 'لا يوجد'}</td>
+                    <td>
+                        <a href="edit-village-service.html?id=${service.id}" class="action-btn btn-edit"><i class="fas fa-edit"></i> تعديل</a>
+                        <button class="action-btn btn-delete" onclick="deleteService('${service.id}', '${service.name}')"><i class="fas fa-trash"></i> حذف</button>
+                    </td>
+                `;
+                container.appendChild(row);
+            });
+        } catch (err) {
+            container.innerHTML = `<tr><td colspan="5">حدث خطأ أثناء تحميل البيانات: ${err.message}</td></tr>`;
+            console.error(err);
+        }
+    }
+
+    async function deleteService(id, name) {
+        if (!confirm(`هل أنت متأكد من حذف خدمة "${name}"؟ هذا الإجراء لا يمكن التراجع عنه.`)) return;
+
+        const token = localStorage.getItem("token");
+        if (!token) {
+            alert("جلسة منتهية، يرجى تسجيل الدخول مرة أخرى.");
+            window.location.href = 'login.html';
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/public-services/${id}`, {
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+
+            const result = await res.json();
+            if (res.ok) {
+                alert(result.msg || "تم حذف الخدمة بنجاح");
+                fetchAndDisplayServices(); // إعادة تحميل الجدول
+            } else {
+                throw new Error(result.msg || "خطأ غير معروف");
+            }
+        } catch (err) {
+            alert(`حدث خطأ أثناء عملية الحذف: ${err.message}`);
+            console.error(err);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchAndDisplayServices();
+
+        document.getElementById('logout-link')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        });
+    });
+</script>
+
+</body>
+</html>

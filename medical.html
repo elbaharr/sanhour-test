@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الخدمات الطبية | سنهور البحرية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+
+    <style>
+        /* تم تعديل الأسماء لتناسب الخدمات الطبية */
+        .medical-card {
+            display: flex;
+            align-items: flex-start;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 18px;
+            padding: 18px;
+            transition: box-shadow 0.2s;
+        }
+        .medical-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+        .medical-icon {
+            font-size: 2.5rem;
+            color: #6c63ff;
+            margin-left: 18px;
+            width: 50px; /* لتوحيد حجم الأيقونة */
+            text-align: center;
+        }
+        .medical-info h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.3rem;
+            color: #222;
+        }
+        .medical-info p {
+            margin: 4px 0;
+            color: #444;
+            font-size: 1rem;
+        }
+        .medical-info span {
+            color: #6c63ff;
+            font-weight: bold;
+        }
+        .medical-actions {
+            margin-right: auto;
+            display: flex;
+            align-items: center;
+        }
+        .call-btn {
+            background: #6c63ff;
+            color: #fff;
+            padding: 7px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-right: 10px;
+            transition: background 0.2s;
+        }
+        .call-btn:hover {
+            background: #4b47b5;
+        }
+    </style>
+</head>
+<body class="sub-page">
+
+<header id="main-header">
+        <nav class="container">
+             <a href="index.html" class="logo">
+                <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+            </a>
+            <ul class="nav-links">
+              <li><a href="index.html#services">الخدمات</a></li>
+              <li><a href="index.html#about">عن القرية</a></li>
+              <li><a href="news.html">آخر الأخبار</a></li>
+              <li><a href="craftsman.html">الصنايعية</a></li>
+              <li><a href="shops.html">المحلات</a></li>
+              <li><a href="contact.html">اتصل بنا</a></li>
+              <li><a href="register.html">تسجيل</a></li>
+              <li><a href="login.html">تسجيل الدخول</a></li>
+
+              <li><button id="theme-toggle" class="theme-toggle-btn"><i class="fas fa-moon"></i></button></li>
+            </ul>
+            <div class="menu-toggle"><i class="fas fa-bars"></i></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="section-padding">
+            <div class="container">
+                <h2 class="section-title reveal">قائمة الخدمات الطبية</h2>
+                <p class="section-subtitle reveal">اعثر على العيادات والصيدليات والمستشفيات في قريتنا.</p>
+                
+                <div class="search-container reveal">
+                    <input type="text" id="search-input" placeholder="ابحث بالاسم أو التخصص...">
+                </div>
+                
+                <div class="tabs-nav reveal">
+                    <button class="tab-btn active" data-target="#tab-clinics">عيادات</button>
+                    <button class="tab-btn" data-target="#tab-pharmacies">صيدليات</button>
+                    <button class="tab-btn" data-target="#tab-hospitals">مستشفيات</button>
+                </div>
+
+                <div class="tabs-content">
+                    <div id="tab-clinics" class="tab-pane active">
+                        <div class="cards-container"><p>جاري تحميل العيادات...</p></div>
+                    </div>
+                    <div id="tab-pharmacies" class="tab-pane">
+                        <div class="cards-container"><p>جاري تحميل الصيدليات...</p></div>
+                    </div>
+                    <div id="tab-hospitals" class="tab-pane">
+                        <div class="cards-container"><p>جاري تحميل المستشفيات...</p></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer>
+      <div class="container">
+          <div class="footer-content">
+              <div class="footer-col">
+                  <h3>سنهور البحرية</h3>
+                  <p>دليلك الشامل لقرية سنهور البحرية.</p>
+              </div>
+              <div class="footer-col">
+                  <h3>روابط سريعة</h3>
+                  <ul>
+                      <li><a href="#services">خدماتنا</a></li>
+                      <li><a href="#about">عن القرية</a></li>
+                      <li><a href="news.html">الأخبار</a></li>
+                      <li><a href="contact.html">اتصل بنا</a></li>
+                  </ul>
+              </div>
+              <div class="footer-col">
+                  <h3>تواصل معنا</h3>
+                  <p><i class="fas fa-map-marker-alt"></i> سنهور البحرية، الفيوم، مصر</p>
+                  <p><i class="fas fa-phone"></i> 01127594310</p>
+                  <p><i class="fas fa-envelope"></i> aana1724@gmail.com</p>
+              </div>
+          </div>
+          <div class="footer-bottom">
+            <p>
+                جميع الحقوق محفوظة &copy; 2025 - موقع قرية سنهور البحرية <br>
+                تم التطوير بواسطة <a href="developer.html" style="color: #fff; text-decoration: underline;">عبدالرحمن محمد</a>
+            </p>
+        </div>
+      </div>
+  </footer>
+
+<script src="script.js"></script>
+<script>
+// تم تغيير الرابط ليناسب الخدمات الطبية
+const apiURL = "http://localhost:5000/get-medicals"; 
+
+// تم تغيير الفئات لتناسب أنواع الخدمات الطبية
+const categories = {
+  "tab-clinics": "clinic",
+  "tab-pharmacies": "pharmacy",
+  "tab-hospitals": "hospital",
+};
+
+// دالة لاختيار أيقونة مناسبة بناءً على نوع الخدمة
+function getIconForType(type) {
+    switch(type) {
+        case 'clinic': return 'fa-clinic-medical';
+        case 'pharmacy': return 'fa-pills';
+        case 'hospital': return 'fa-hospital';
+        default: return 'fa-briefcase-medical';
+    }
+}
+
+// تم تعديل الدالة لتناسب بيانات الخدمات الطبية
+function createMedicalCard({ name, type, specialization, phone_number, address }) {
+  const iconClass = getIconForType(type);
+  return `
+    <div class="medical-card">
+      <div class="medical-icon">
+        <i class="fas ${iconClass}"></i>
+      </div>
+      <div class="medical-info">
+        <h3>${name}</h3>
+        <p><span>التخصص:</span> ${specialization}</p>
+        <p><span>رقم الهاتف:</span> ${phone_number}</p>
+        <p><span>العنوان:</span> ${address ? address : "غير محدد"}</p>
+      </div>
+      <div class="medical-actions">
+        <a href="tel:${phone_number}" class="call-btn"><i class="fas fa-phone"></i> اتصال</a>
+      </div>
+    </div>
+  `;
+}
+
+// تم تعديل الدالة لتحميل وتصنيف الخدمات الطبية
+async function loadMedicalServices() {
+  try {
+    const res = await fetch(apiURL);
+    if (!res.ok) throw new Error("فشل الاتصال بالخادم");
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error("صيغة البيانات غير صحيحة");
+
+    // تفريغ كل التبويبات
+    Object.keys(categories).forEach(id => {
+      const container = document.querySelector(`#${id} .cards-container`);
+      if (container) container.innerHTML = "";
+    });
+    
+    // فلترة وتوزيع البيانات على التبويبات
+    Object.entries(categories).forEach(([tabId, serviceType]) => {
+        const container = document.querySelector(`#${tabId} .cards-container`);
+        const filteredServices = data.filter(service => service.type === serviceType);
+
+        if (filteredServices.length > 0) {
+            filteredServices.forEach(service => {
+                container.innerHTML += createMedicalCard(service);
+            });
+        } else {
+            const tabName = document.querySelector(`[data-target='#${tabId}']`).textContent;
+            container.innerHTML = `<p>لا توجد ${tabName} مسجلة حالياً.</p>`;
+        }
+    });
+
+  } catch (err) {
+    console.error("حدث خطأ أثناء تحميل البيانات:", err);
+    document.querySelectorAll(".cards-container").forEach(c => {
+      c.innerHTML = `<p>حدث خطأ أثناء تحميل البيانات. يرجى المحاولة مرة أخرى.</p>`;
+    });
+  }
+}
+
+// آلية عمل التبويبات (Tabs)
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelector(btn.dataset.target).classList.add("active");
+  });
+});
+
+// آلية عمل البحث
+document.getElementById("search-input").addEventListener("input", e => {
+  const value = e.target.value.toLowerCase().trim();
+  // تم تصحيح اسم الكلاس هنا ليعمل البحث بشكل صحيح
+  document.querySelectorAll(".medical-card").forEach(card => {
+    card.style.display = card.innerText.toLowerCase().includes(value) ? "flex" : "none";
+  });
+});
+
+// تحميل البيانات عند فتح الصفحة
+window.addEventListener("DOMContentLoaded", loadMedicalServices);
+</script>
+
+</body>
+</html>

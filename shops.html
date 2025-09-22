@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحلات | سنهور البحرية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+
+    <style>
+        /* تم تغيير الأسماء لتناسب المحلات */
+        .shop-card {
+            display: flex;
+            align-items: flex-start;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #0001;
+            margin-bottom: 18px;
+            padding: 18px;
+            transition: box-shadow 0.2s;
+        }
+        .shop-card:hover {
+            box-shadow: 0 4px 16px #0002;
+        }
+        .shop-icon {
+            font-size: 2.5rem;
+            color: #6c63ff;
+            margin-left: 18px;
+        }
+        .shop-info h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.3rem;
+            color: #222;
+        }
+        .shop-info p {
+            margin: 2px 0;
+            color: #444;
+        }
+        .shop-info span {
+            color: #6c63ff;
+            font-weight: bold;
+        }
+        .shop-actions {
+            margin-right: auto;
+            display: flex;
+            align-items: center;
+        }
+        .call-btn {
+            background: #6c63ff;
+            color: #fff;
+            padding: 7px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-right: 10px;
+            transition: background 0.2s;
+        }
+        .call-btn:hover {
+            background: #4b47b5;
+        }
+    </style>
+</head>
+<body class="sub-page">
+
+<header id="main-header">
+        <nav class="container">
+             <a href="index.html" class="logo">
+                <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+            </a>
+            <ul class="nav-links">
+              <li><a href="index.html#services">الخدمات</a></li>
+              <li><a href="index.html#about">عن القرية</a></li>
+              <li><a href="news.html">آخر الأخبار</a></li>
+              <li><a href="craftsman.html">الصنايعية</a></li>
+              <li><a href="shops.html">المحلات</a></li>
+              <li><a href="contact.html">اتصل بنا</a></li>
+              <li><a href="register.html">تسجيل</a></li>
+              <li><a href="login.html">تسجيل الدخول</a></li>
+
+              <li><button id="theme-toggle" class="theme-toggle-btn"><i class="fas fa-moon"></i></button></li>
+            </ul>
+            <div class="menu-toggle"><i class="fas fa-bars"></i></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="section-padding">
+            <div class="container">
+                <h2 class="section-title reveal">دليل المحلات التجارية</h2>
+                <p class="section-subtitle reveal">اعثر على أفضل المحلات والخدمات في قريتنا.</p>
+                
+                <div class="search-container reveal"><input type="text" id="search-input" placeholder="ابحث باسم المحل أو نوع النشاط..."></div>
+                
+                <div class="tabs-nav reveal">
+                    <button class="tab-btn active" data-target="#tab-grocery">بقالة</button>
+                    <button class="tab-btn" data-target="#tab-clothing">ملابس</button>
+                    <button class="tab-btn" data-target="#tab-restaurants">مطاعم ومقاهي</button>
+                    <button class="tab-btn" data-target="#tab-services">خدمات</button>
+                    <button class="tab-btn" data-target="#tab-others">أخرى</button>
+                </div>
+
+                <div class="tabs-content">
+                    <div id="tab-grocery" class="tab-pane active"><div class="cards-container"><p>جاري تحميل البيانات...</p></div></div>
+                    <div id="tab-clothing" class="tab-pane"><div class="cards-container"><p>جاري تحميل البيانات...</p></div></div>
+                    <div id="tab-restaurants" class="tab-pane"><div class="cards-container"><p>جاري تحميل البيانات...</p></div></div>
+                    <div id="tab-services" class="tab-pane"><div class="cards-container"><p>جاري تحميل البيانات...</p></div></div>
+                    <div id="tab-others" class="tab-pane"><div class="cards-container"><p>جاري تحميل البيانات...</p></div></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+      <div class="container">
+          <div class="footer-content">
+              <div class="footer-col">
+                  <h3>سنهور البحرية</h3>
+                  <p>دليلك الشامل لقرية سنهور البحرية.</p>
+              </div>
+              <div class="footer-col">
+                  <h3>روابط سريعة</h3>
+                  <ul>
+                      <li><a href="#services">خدماتنا</a></li>
+                      <li><a href="#about">عن القرية</a></li>
+                      <li><a href="news.html">الأخبار</a></li>
+                      <li><a href="contact.html">اتصل بنا</a></li>
+                  </ul>
+              </div>
+              <div class="footer-col">
+                  <h3>تواصل معنا</h3>
+                  <p><i class="fas fa-map-marker-alt"></i> سنهور البحرية، الفيوم، مصر</p>
+                  <p><i class="fas fa-phone"></i> 01127594310</p>
+                  <p><i class="fas fa-envelope"></i> aana1724@gmail.com</p>
+              </div>
+          </div>
+          <div class="footer-bottom">
+            <p>
+                جميع الحقوق محفوظة &copy; 2025 - موقع قرية سنهور البحرية <br>
+                تم التطوير بواسطة <a href="developer.html" style="color: #fff; text-decoration: underline;">عبدالرحمن محمد</a>
+            </p>
+        </div>
+      </div>
+  </footer>
+
+<script src="script.js"></script>
+<script>
+    const apiURL = "http://localhost:5000/get-shops";
+    const categories = {
+        "tab-grocery": "بقالة",
+        "tab-clothing": "ملابس",
+        "tab-restaurants": "مطاعم ومقاهي",
+        "tab-services": "خدمات",
+        "tab-others": "أخرى",
+    };
+
+    function createCard({ name, type, phone_number, address }) {
+        return `
+            <div class="shop-card">
+                <div class="shop-icon"><i class="fas fa-store"></i></div>
+                <div class="shop-info">
+                    <h3>${name}</h3>
+                    <p><span>النشاط:</span> ${type}</p>
+                    <p><span>العنوان:</span> ${address ? address : "غير محدد"}</p>
+                </div>
+                <div class="shop-actions">
+                    <a href="tel:${phone_number}" class="call-btn"><i class="fas fa-phone"></i> اتصال</a>
+                </div>
+            </div>
+        `;
+    }
+
+    async function loadShops() {
+        try {
+            const res = await fetch(apiURL);
+            const data = await res.json();
+            if (!Array.isArray(data)) throw new Error("فشل في تحميل البيانات");
+
+            // تفريغ كل التبويبات
+            Object.keys(categories).forEach(id => {
+                const container = document.querySelector(`#${id} .cards-container`);
+                if(container) container.innerHTML = "";
+            });
+
+            if (data.length === 0) {
+                Object.keys(categories).forEach(id => {
+                    const container = document.querySelector(`#${id} .cards-container`);
+                    if(container) container.innerHTML = "<p>لا توجد محلات حالياً.</p>";
+                });
+                return;
+            }
+
+            data.forEach(shop => {
+                // مطابقة نوع النشاط مع التبويب
+                const containerId = Object.entries(categories).find(([key, value]) => shop.type === value)?.[0] || "tab-others";
+                const container = document.querySelector(`#${containerId} .cards-container`);
+                if (container) container.innerHTML += createCard(shop);
+            });
+
+        } catch (err) {
+            console.error("حدث خطأ أثناء تحميل البيانات", err);
+            document.querySelectorAll(".cards-container").forEach(c => {
+                c.innerHTML = `<p>حدث خطأ أثناء تحميل البيانات</p>`;
+            });
+        }
+    }
+
+    // tabs switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            const target = document.querySelector(btn.dataset.target);
+            if(target) target.classList.add("active");
+        });
+    });
+
+    // search filtering
+    document.getElementById("search-input").addEventListener("input", e => {
+        const value = e.target.value.toLowerCase().trim();
+        // تم تصحيح اسم الكلاس هنا
+        document.querySelectorAll(".shop-card").forEach(card => {
+            card.style.display = card.innerText.toLowerCase().includes(value) ? "flex" : "none";
+        });
+    });
+
+    window.addEventListener("DOMContentLoaded", loadShops);
+</script>
+
+</body>
+</html>

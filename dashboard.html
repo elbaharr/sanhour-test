@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>لوحة التحكم | سنهور البحرية</title>
+
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+  </head>
+  <body class="dashboard-page">
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="logo">
+        <img src="img/logo.png" alt="شعار موقع سنهور البحرية" />
+      </a>
+
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" class="active"
+          ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a
+        >
+        <a href="view-craftsmen.html"
+          ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a
+        >
+        <a href="view-shops.html"><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"
+          ><i class="fas fa-newspaper"></i> إدارة الأخبار</a
+        >
+        <a href="view-medical.html"
+          ><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a
+        >
+        <a href="view-village-services.html"
+          ><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a
+        >
+        <a href="view-messages.html"
+          ><i class="fas fa-envelope"></i> عرض الرسائل</a
+        >
+        <a href="add-numbers.html"
+          ><i class="fas fa-phone"></i> إضافة رقم مهم</a
+        >
+        <a href="view-users.html"
+          ><i class="fas fa-users"></i> إدارة المستخدمين</a
+        >
+        <a href="view-ad.html"
+          ><i class="fas fa-bullhorn"></i> إدارة الاعلانات</a
+        >
+      </nav>
+
+      <div class="logout-btn">
+        <a href="#" id="logout-link"
+          ><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a
+        >
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="dashboard-header">
+        <h1>نظرة عامة</h1>
+        <p>أهلاً بك في لوحة تحكم موقع دليل سنهور البحرية.</p>
+      </header>
+
+      <div id="loading" class="loading-indicator" style="display: none">
+        <i class="fas fa-spinner fa-spin"></i> جاري تحميل البيانات...
+      </div>
+
+      <div id="error-message" class="error-message" style="display: none"></div>
+
+      <div class="stats-grid">
+        <a href="view-craftsmen.html" class="stat-card-link">
+          <div class="stat-card">
+            <i class="fas fa-users-cog"></i>
+            <div class="info">
+              <h3 id="craftsmen-count">-</h3>
+              <p>صنايعي مسجل</p>
+            </div>
+          </div>
+        </a>
+
+        <a href="view-shops.html" class="stat-card-link">
+          <div class="stat-card">
+            <i class="fas fa-store-alt"></i>
+            <div class="info">
+              <h3 id="shops-count">-</h3>
+              <p>محل مسجل</p>
+            </div>
+          </div>
+        </a>
+
+        <a href="view-news.html" class="stat-card-link">
+          <div class="stat-card">
+            <i class="fas fa-newspaper"></i>
+            <div class="info">
+              <h3 id="news-count">-</h3>
+              <p>خبر منشور</p>
+            </div>
+          </div>
+        </a>
+
+        <a href="view-medical.html" class="stat-card-link">
+          <div class="stat-card">
+            <i class="fas fa-hospital-user"></i>
+            <div class="info">
+              <h3 id="medical-count">-</h3>
+              <p>خدمات طبية</p>
+            </div>
+          </div>
+        </a>
+
+        <a href="view-village-services.html" class="stat-card-link">
+          <div class="stat-card">
+            <i class="fas fa-concierge-bell"></i>
+            <div class="info">
+              <h3 id="services-count">-</h3>
+              <p>خدمات عامة</p>
+            </div>
+          </div>
+        </a>
+
+        <a href="view-messages.html" class="stat-card-link">
+          <div class="stat-card">
+            <i class="fas fa-inbox"></i>
+            <div class="info">
+              <h3 id="messages-count">-</h3>
+              <p>رسائل جديدة</p>
+            </div>
+          </div>
+        </a>
+
+        <a href="view-users.html" class="stat-card-link">
+          <div class="stat-card">
+            <i class="fas fa-user"></i>
+            <div class="info">
+              <h3 id="users-count">-</h3>
+              <p>مستخدم مسجل</p>
+            </div>
+          </div>
+        </a>
+
+        <a href="view-ad.html" class="stat-card-link">
+          <div class="stat-card">
+            <i class="fas fa-bullhorn"></i>
+            <div class="info">
+              <h3 id="ads-count">-</h3>
+              <p>إعلان منشور</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="recent-activities">
+        <h2>آخر النشاطات</h2>
+
+        <div class="activity-section">
+          <h3><i class="fas fa-users"></i> آخر المستخدمين المسجلين</h3>
+          <div id="recent-users" class="activity-list">
+            <div class="loading-text">جاري التحميل...</div>
+          </div>
+        </div>
+
+        <div class="activity-section">
+          <h3><i class="fas fa-newspaper"></i> آخر الأخبار المنشورة</h3>
+          <div id="recent-news" class="activity-list">
+            <div class="loading-text">جاري التحميل...</div>
+          </div>
+        </div>
+
+        <div class="activity-section">
+          <h3><i class="fas fa-bullhorn"></i> آخر الإعلانات المنشورة</h3>
+          <div id="recent-ads" class="activity-list">
+            <div class="loading-text">جاري التحميل...</div>
+          </div>
+        </div>
+
+        <div class="activity-section">
+          <h3><i class="fas fa-envelope"></i> آخر الرسائل الواردة</h3>
+          <div id="recent-messages" class="activity-list">
+            <div class="loading-text">جاري التحميل...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const apiURL = "https://colourful-cloe-amirgt-dbae0567.koyeb.app";
+      const token = localStorage.getItem("token");
+
+      // التحقق من الدور قبل أي شيء
+
+      const role = localStorage.getItem("role");
+
+      if (role !== "admin" && role !== "moderator") {
+        window.location.href = "index.html";
+      } // دالة للتحقق من صلاحية التوكن
+
+      async function checkTokenValidity() {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          return false;
+        }
+
+        try {
+          const response = await fetch(`${apiURL}/user`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          return response.ok;
+        } catch (error) {
+          console.error("خطأ في التحقق من التوكن:", error);
+
+          return false;
+        }
+      } // دالة لعرض رسائل الخطأ
+
+      function showError(message) {
+        const errorElement = document.getElementById("error-message");
+
+        errorElement.textContent = message;
+
+        errorElement.style.display = "block";
+
+        document.getElementById("loading").style.display = "none"; // إخفاء رسالة الخطأ بعد 5 ثواني
+
+        setTimeout(() => {
+          errorElement.style.display = "none";
+        }, 5000);
+      } // دالة لإعادة توجيه المستخدم لصفحة تسجيل الدخول
+
+      function redirectToLogin(message) {
+        localStorage.removeItem("token");
+
+        localStorage.removeItem("role"); // מומלץ למחוק גם את התפקיד
+
+        alert(message || "يجب تسجيل الدخول أولاً.");
+
+        window.location.href = "login.html";
+      } // دالة لجلب إحصائيات لوحة التحكم
+
+      async function fetchDashboardStats() {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          redirectToLogin();
+
+          return;
+        } // إظهار مؤشر التحميل
+
+        document.getElementById("loading").style.display = "block";
+
+        try {
+          const response = await fetch(`${apiURL}/statistics`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }); // التحقق من حالة الاستجابة
+
+          if (response.status === 401) {
+            document.getElementById("loading").style.display = "none";
+
+            redirectToLogin("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.");
+
+            return;
+          }
+
+          const { data, msg } = await response.json();
+
+          if (!response.ok) {
+            throw new Error(msg || "حدث خطأ أثناء تحميل البيانات.");
+          } // إخفاء مؤشر التحميل
+
+          document.getElementById("loading").style.display = "none"; // تحديث الإحصائيات في الصفحة
+
+          document.getElementById("craftsmen-count").textContent =
+            data.craftsmen || 0;
+
+          document.getElementById("shops-count").textContent = data.shops || 0;
+
+          document.getElementById("news-count").textContent = data.news || 0;
+
+          document.getElementById("medical-count").textContent =
+            data.medicals || 0;
+
+          document.getElementById("services-count").textContent =
+            data.public_services || 0;
+
+          document.getElementById("messages-count").textContent =
+            data.messages || 0;
+
+          document.getElementById("users-count").textContent = data.users || 0;
+
+          document.getElementById("ads-count").textContent = data.ads || 0;
+
+          return data;
+        } catch (error) {
+          console.error("خطأ في جلب الإحصائيات:", error);
+
+          showError(`فشل الاتصال بالخادم: ${error.message}`);
+        }
+      }
+      // دالة لجلب آخر النشاطات (تم تعديلها)
+      async function fetchRecentActivities() {
+        if (!token) return;
+        try {
+          // جلب آخر المستخدمين (محمي)
+          const usersResponse = await fetch(`${apiURL}/get-users`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (usersResponse.ok) displayRecentUsers(await usersResponse.json());
+
+          // جلب آخر الأخبار (عام)
+          const newsResponse = await fetch(`${apiURL}/get-news`);
+          if (newsResponse.ok) displayRecentNews(await newsResponse.json());
+
+          // --- تم تعديل هذا الجزء لجلب الإعلانات بشكل صحيح ---
+          const adsResponse = await fetch(`${apiURL}/ads`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (adsResponse.ok) displayRecentAds(await adsResponse.json());
+          // --- نهاية التعديل ---
+
+          // جلب آخر الرسائل (محمي)
+          const messagesResponse = await fetch(`${apiURL}/get-messages`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (messagesResponse.ok)
+            displayRecentMessages(await messagesResponse.json());
+        } catch (error) {
+          console.error("خطأ في جلب النشاطات الأخيرة:", error);
+        }
+      }
+
+      // دوال عرض النشاطات الأخيرة (تم تعديلها وتحسينها)
+      function displayRecentUsers(users) {
+        const container = document.getElementById("recent-users");
+        if (!Array.isArray(users) || users.length === 0) {
+          container.innerHTML =
+            '<div class="no-data">لا يوجد مستخدمين جدد</div>';
+          return;
+        }
+        const sorted = users.sort(
+          (a, b) => new Date(b.created_at) - new Date(a.created_at)
+        );
+        container.innerHTML = sorted
+          .slice(0, 5)
+          .map(
+            (user) => `
+            <div class="activity-item">
+                <i class="fas fa-user-plus"></i>
+                <div class="activity-content">
+                    <strong>${
+                      user.full_name ||
+                      user.name ||
+                      user.username ||
+                      "مستخدم جديد"
+                    }</strong>
+                </div>
+                <small class="activity-timestamp">${formatDate(
+                  user.created_at
+                )}</small>
+            </div>
+        `
+          )
+          .join("");
+      }
+
+      function displayRecentNews(news) {
+        const container = document.getElementById("recent-news");
+        if (!Array.isArray(news) || news.length === 0) {
+          container.innerHTML =
+            '<div class="no-data">لا توجد أخبار جديدة</div>';
+          return;
+        }
+        const sorted = news.sort(
+          (a, b) =>
+            new Date(b.created_at || b.date) - new Date(a.created_at || a.date)
+        );
+        container.innerHTML = sorted
+          .slice(0, 5)
+          .map(
+            (item) => `
+            <div class="activity-item">
+                <i class="fas fa-newspaper"></i>
+                <div class="activity-content">
+                    <strong>${item.title || "خبر بدون عنوان"}</strong>
+                </div>
+                <small class="activity-timestamp">${formatDate(
+                  item.created_at || item.date
+                )}</small>
+            </div>
+        `
+          )
+          .join("");
+      }
+
+      function displayRecentAds(ads) {
+        const container = document.getElementById("recent-ads");
+        if (!Array.isArray(ads) || ads.length === 0) {
+          container.innerHTML =
+            '<div class="no-data">لا توجد إعلانات جديدة</div>';
+          return;
+        }
+        const sorted = ads.sort(
+          (a, b) => new Date(b.created_at) - new Date(a.created_at)
+        );
+        container.innerHTML = sorted
+          .slice(0, 5)
+          .map(
+            (ad) => `
+            <div class="activity-item">
+                <i class="fas fa-bullhorn"></i>
+                <div class="activity-content">
+                    <strong>${ad.title || "إعلان بدون عنوان"}</strong>
+                </div>
+                <small class="activity-timestamp">${formatDate(
+                  ad.created_at
+                )}</small>
+            </div>
+        `
+          )
+          .join("");
+      }
+
+      function displayRecentMessages(messages) {
+        const container = document.getElementById("recent-messages");
+        if (!Array.isArray(messages) || messages.length === 0) {
+          container.innerHTML =
+            '<div class="no-data">لا توجد رسائل جديدة</div>';
+          return;
+        }
+        const sorted = messages.sort(
+          (a, b) => new Date(b.created_at) - new Date(a.created_at)
+        );
+        container.innerHTML = sorted
+          .slice(0, 5)
+          .map(
+            (msg) => `
+            <div class="activity-item">
+                <i class="fas fa-envelope"></i>
+                <div class="activity-content">
+                    <strong>${msg.name || "مرسل غير معروف"}</strong>
+                    <span>${
+                      msg.message?.slice(0, 40) + "..." || "رسالة جديدة"
+                    }</span>
+                </div>
+                <small class="activity-timestamp">${formatDate(
+                  msg.created_at
+                )}</small>
+            </div>
+        `
+          )
+          .join("");
+      }
+
+      function formatDate(dateString) {
+        if (!dateString) return "";
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffSeconds = Math.floor((now - date) / 1000);
+
+        if (diffSeconds < 60) return "الآن";
+        const diffMinutes = Math.floor(diffSeconds / 60);
+        if (diffMinutes < 60) return `منذ ${diffMinutes} دقيقة`;
+        const diffHours = Math.floor(diffMinutes / 60);
+        if (diffHours < 24) return `منذ ${diffHours} ساعة`;
+        const diffDays = Math.floor(diffHours / 24);
+        if (diffDays === 1) return "أمس";
+        return `منذ ${diffDays} أيام`;
+      }
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const role = localStorage.getItem("role");
+        if (role !== "admin" && role !== "moderator") {
+          window.location.href = "index.html";
+          return;
+        }
+
+        await fetchDashboardStats();
+        await fetchRecentActivities();
+      });
+
+      document.getElementById("logout-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        localStorage.clear();
+        window.location.href = "login.html";
+      });
+    </script>
+
+    <style>
+      .recent-activities {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .recent-activities h2 {
+        color: #333;
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
+      }
+
+      .activity-section {
+        margin-bottom: 2rem;
+      }
+
+      .activity-section h3 {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 0.5rem;
+      }
+
+      .activity-list {
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        background: #f9f9f9;
+        border-radius: 8px;
+        transition: background 0.3s;
+      }
+
+      .activity-item:hover {
+        background: #e9ecef;
+      }
+
+      .activity-item i {
+        color: #007bff;
+        font-size: 1rem;
+        width: 20px;
+        text-align: center;
+      }
+
+      .activity-content {
+        flex: 1;
+      }
+
+      .activity-content strong {
+        display: block;
+        color: #333;
+        font-weight: 600;
+      }
+
+      .activity-content span {
+        display: block;
+        color: #666;
+        font-size: 0.9rem;
+        margin-top: 2px;
+      }
+
+      .activity-content small {
+        color: #999;
+        font-size: 0.8rem;
+        margin-top: 4px;
+        display: block;
+      }
+
+      .loading-text,
+      .no-data {
+        text-align: center;
+        color: #999;
+        padding: 1rem;
+        font-style: italic;
+      }
+    </style>
+  </body>
+</html>
+

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Endpoints</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background-color-light: #f4f4f4;
+            --background-color-dark: #121212;
+            --text-color-light: #000;
+            --text-color-dark: #fff;
+            --header-color-light: #4a4a4a;
+            --header-color-dark: #333333;
+            --category-background-light: #ffffff;
+            --category-background-dark: #1e1e1e;
+            --endpoint-background-light: #f9f9f9;
+            --endpoint-background-dark: #2e2e2e;
+            --switch-background-light: #ccc;
+            --switch-background-dark: #333;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-color-light);
+            color: var(--text-color-light);
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.5s, color 0.5s;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-in-out;
+        }
+        .search-bar {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            padding: 10px;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--header-color-light);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: box-shadow 0.3s;
+        }
+        .search-bar:focus {
+            box-shadow: 0 6px 12px rgba(0, 123, 255, 0.5);
+            outline: none;
+        }
+        .category {
+            background-color: var(--category-background-light);
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            animation: fadeIn 1s ease-in-out;
+        }
+        .category-header {
+            padding: 20px;
+            background-color: var(--header-color-light);
+            color: white;
+            border-radius: 8px 8px 0 0;
+            font-size: 1.5rem;
+            font-weight: 400;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+        .category-header:hover {
+            background-color: #3a3a3a;
+        }
+        .category-header .arrow {
+            transition: transform 0.3s ease;
+        }
+        .collapsed .arrow {
+            transform: rotate(-90deg);
+        }
+        .method {
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #444;
+            margin: 15px;
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+        .endpoint-list {
+            padding: 0 20px;
+            display: block;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        .endpoint {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            background: var(--endpoint-background-light);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: background-color 0.3s;
+            animation: slideIn 0.8s ease-in-out;
+        }
+        .endpoint:last-child {
+            border-bottom: none;
+        }
+        .endpoint-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .endpoint-description {
+            margin: 10px 0;
+            color: #777;
+        }
+        .endpoint-usage {
+            font-size: 0.9rem;
+            background-color: #eaeaea;
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: #333;
+            display: inline-block;
+            white-space: pre-wrap;
+        }
+        .endpoint-section {
+            background-color: #f4f4f4;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        body.dark-mode .endpoint-section {
+            background-color: #1e1e1e;
+            border-left-color: #3399ff;
+        }
+
+        .endpoint-section strong {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        body.dark-mode .endpoint-section strong {
+            color: #fff;
+        }
+
+        .endpoint-section pre {
+            margin: 0;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #2d2d2d;
+            background-color: #fafafa;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            border: 1px solid #ddd;
+        }
+
+        body.dark-mode .endpoint-section pre {
+            background-color: #2e2e2e;
+            color: #eee;
+            border-color: #444;
+        }
+
+        .switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 30px;
+            background-color: var(--switch-background-light);
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .switch::after {
+            content: '';
+            width: 28px;
+            height: 28px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transform: translateX(2px);
+        }
+        .switch.active {
+            background-color: var(--switch-background-dark);
+        }
+        .switch.active::after {
+            transform: translateX(28px);
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        @keyframes slideIn {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+    <script>
+        function filterEndpoints() {
+            const searchValue = document.getElementById('searchBar').value.toLowerCase();
+            const categories = document.querySelectorAll('.category');
+            
+            categories.forEach(category => {
+                const categoryName = category.querySelector('.category-header').innerText.toLowerCase();
+                const endpoints = category.querySelectorAll('.endpoint');
+                let categoryHasMatch = false;
+                
+                endpoints.forEach(endpoint => {
+                    const title = endpoint.querySelector('.endpoint-title').innerText.toLowerCase();
+                    const description = endpoint.querySelector('.endpoint-description').innerText.toLowerCase();
+                    
+                    if (categoryName.includes(searchValue) || title.includes(searchValue) || description.includes(searchValue)) {
+                        endpoint.style.display = 'flex';
+                        categoryHasMatch = true;
+                    } else {
+                        endpoint.style.display = 'none';
+                    }
+                });
+                
+                if (categoryHasMatch) {
+                    category.style.display = 'block';
+                } else {
+                    category.style.display = 'none';
+                }
+            });
+        }
+        
+        function toggleDarkMode() {
+            const body = document.body;
+            const switchElement = document.querySelector('.switch');
+            body.classList.toggle('dark-mode');
+            switchElement.classList.toggle('active');
+            if (body.classList.contains('dark-mode')) {
+                body.style.setProperty('--background-color-light', 'var(--background-color-dark)');
+                body.style.setProperty('--text-color-light', 'var(--text-color-dark)');
+                body.style.setProperty('--header-color-light', 'var(--header-color-dark)');
+                body.style.setProperty('--category-background-light', 'var(--category-background-dark)');
+                body.style.setProperty('--endpoint-background-light', 'var(--endpoint-background-dark)');
+            } else {
+                body.style.setProperty('--background-color-light', '#f4f4f4');
+                body.style.setProperty('--text-color-light', '#000');
+                body.style.setProperty('--header-color-light', '#4a4a4a');
+                body.style.setProperty('--category-background-light', '#ffffff');
+                body.style.setProperty('--endpoint-background-light', '#f9f9f9');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const categoryHeaders = document.querySelectorAll('.category-header');
+            categoryHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const endpointList = header.nextElementSibling;
+                    if (endpointList.style.display === 'block') {
+                        endpointList.style.display = 'none';
+                        header.classList.add('collapsed');
+                    } else {
+                        endpointList.style.display = 'block';
+                        header.classList.remove('collapsed');
+                    }
+                });
+            });
+
+            const switchElement = document.querySelector('.switch');
+            switchElement.addEventListener('click', toggleDarkMode);
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="switch" id="darkModeToggle"></div>
+        <div class="title">These are All API EndPoints.</div>
+        <input type="text" id="searchBar" class="search-bar" placeholder="Search for an endpoint or category..." onkeyup="filterEndpoints()">
+        <% Object.keys(routes).forEach(function(category) { %>
+        <div class="category" id="<%= category.toLowerCase().replace(/\s+/g, '-') %>">
+            <div class="category-header">
+                <%= category %>
+                <span class="arrow">▼</span>
+            </div>
+            <div class="endpoint-list">
+                <% Object.keys(routes[category]).forEach(function(method) { %>
+                <div class="method"><%= method %></div>
+                <% routes[category][method].forEach(function(endpoint) { %>
+                <div class="endpoint">
+                    <div class="endpoint-title"><%= endpoint.usage %></div>
+                    <div class="endpoint-description"><%= endpoint.description %></div>
+                    <% if (endpoint.examplePayload) { %>
+                        <div class="endpoint-section">
+                          <strong>Example Payload:</strong>
+                          <pre><%= JSON.stringify(endpoint.examplePayload, null, 2) %></pre>
+                        </div>
+                      <% } %>
+                      
+                      <% if (endpoint.headers) { %>
+                        <div class="endpoint-section">
+                          <strong>Headers:</strong>
+                          <pre><%= JSON.stringify(endpoint.headers, null, 2) %></pre>
+                        </div>
+                      <% } %>
+                      
+                      <% if (endpoint.queryParams) { %>
+                        <div class="endpoint-section">
+                          <strong>Query Params:</strong>
+                          <pre><%= JSON.stringify(endpoint.queryParams, null, 2) %></pre>
+                        </div>
+                      <% } %>
+                      
+                      <% if (endpoint.responseExample) { %>
+                        <div class="endpoint-section">
+                          <strong>Response Example:</strong>
+                          <pre><%= JSON.stringify(endpoint.responseExample, null, 2) %></pre>
+                        </div>
+                      <% } %>
+                      
+                    <div class="endpoint-usage"><%= method %> <%= endpoint.usage %></div>
+                </div>
+                <% }); %>
+                <% }); %>
+            </div>
+        </div>
+        <% }); %>
+    </div>
+</body>
+</html>

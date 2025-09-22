@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إدارة المستخدمين | لوحة التحكم</title>
+    
+    <link rel="stylesheet" href="style.css" /> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+
+    <style>
+        /* --- Styles for Stats, Search, and Enhanced Table --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card-small { background: #fff; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .stat-card-small .number { font-size: 1.8rem; font-weight: 700; color: #2c3e50; }
+        .stat-card-small .label { color: #7f8c8d; font-weight: 600; font-size: 0.9rem; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-box { position: relative; flex: 1; max-width: 400px; }
+        .search-box input { width: 100%; padding: 10px 40px 10px 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        .search-box .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #aaa; }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: #667eea; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; }
+        .user-details .name { font-weight: 600; color: #2c3e50; }
+        .user-details .meta { font-size: 0.8rem; color: #7f8c8d; }
+        .role-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .role-badge.admin { background: #fee2e2; color: #dc2626; }
+        .role-badge.moderator { background: #fef3c7; color: #d97706; }
+        .role-badge.user { background: #dbeafe; color: #2563eb; }
+        .role-select { padding: 6px; border-radius: 4px; border: 1px solid #ccc; }
+        .action-button { background-color: #27ae60; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; transition: background-color 0.3s; }
+        .action-button:hover { background-color: #229954; }
+        .action-button:disabled { background-color: #95a5a6; cursor: not-allowed; }
+        #notification {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 15px 25px;
+            border-radius: 8px; color: white; font-weight: bold; z-index: 1000; display: none;
+        }
+        #notification.success { background-color: #2ecc71; display: block; }
+        #notification.error { background-color: #e74c3c; display: block; }
+    </style>
+</head>
+
+<body class="dashboard-page">
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="logo"><img src="img/logo.png" alt="شعار موقع سنهور البحرية" /></a>
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"  ><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"  ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html"  ><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"  ><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html" class="active" ><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+      <div class="logout-btn">
+          <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="dashboard-header">
+        <h1>إدارة المستخدمين</h1>
+        <p>عرض وتحديث أدوار المستخدمين المسجلين في الموقع.</p>
+      </header>
+
+      <div class="stats-grid">
+          <div class="stat-card-small">
+              <div class="number" id="total-users">-</div><div class="label">إجمالي المستخدمين</div>
+          </div>
+          <div class="stat-card-small">
+              <div class="number" id="admin-count">-</div><div class="label">المديرين</div>
+          </div>
+          <div class="stat-card-small">
+              <div class="number" id="moderator-count">-</div><div class="label">المشرفين</div>
+          </div>
+          <div class="stat-card-small">
+              <div class="number" id="user-count">-</div><div class="label">المستخدمين</div>
+          </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="search-input" placeholder="البحث بالاسم أو البريد الإلكتروني..." />
+        </div>
+        <button class="btn" onclick="loadUsers()" style="background:#3498db; color:white;">
+          <i class="fas fa-sync-alt"></i> تحديث
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المستخدم</th>
+              <th>البريد الإلكتروني</th>
+              <th>الدور الحالي</th>
+              <th>تغيير الدور إلى</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body"></tbody>
+        </table>
+      </div>
+    </main>
+    
+    <div id="notification"></div>
+
+<script>
+  const API_BASE_URL = "http://localhost:5000";
+  let allUsers = [];
+
+  const usersTableBody = document.getElementById("users-table-body");
+  const notification = document.getElementById("notification");
+  const searchInput = document.getElementById("search-input");
+
+  function showNotification(message, isError = false) {
+    notification.textContent = message;
+    notification.className = isError ? 'error' : 'success';
+    setTimeout(() => { notification.className = ''; }, 4000);
+  }
+
+  function redirectToLogin(message) {
+      localStorage.clear();
+      alert(message || "جلسة منتهية، يرجى تسجيل الدخول.");
+      window.location.href = 'login.html';
+  }
+
+  function getCurrentUserFromToken() {
+      const token = localStorage.getItem("token");
+      if (!token) return null;
+      try {
+          const payloadBase64 = token.split('.')[1];
+          const decodedPayload = atob(payloadBase64);
+          return JSON.parse(decodedPayload);
+      } catch (e) { return null; }
+  }
+
+  function createRoleBadge(role) {
+      const roleNames = { 'admin': 'مدير', 'moderator': 'مشرف', 'user': 'مستخدم' };
+      return `<span class="role-badge ${role}">${roleNames[role] || role}</span>`;
+  }
+  
+  function updateStatistics(users) {
+      document.getElementById("total-users").textContent = users.length;
+      document.getElementById("admin-count").textContent = users.filter(u => u.role === 'admin').length;
+      document.getElementById("moderator-count").textContent = users.filter(u => u.role === 'moderator').length;
+      document.getElementById("user-count").textContent = users.filter(u => u.role === 'user').length;
+  }
+
+  function displayUsers(users) {
+      usersTableBody.innerHTML = "";
+      const currentUser = getCurrentUserFromToken();
+
+      if (users.length === 0) {
+          usersTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 20px;">لا يوجد مستخدمون.</td></tr>`;
+          return;
+      }
+      users.forEach(user => {
+          const row = document.createElement("tr");
+          // تعطيل التعديل على رتبة admin أو على المدير الحالي نفسه
+          const controlsDisabled = (user.role === 'admin' || user.id === currentUser?.id);
+          
+          row.innerHTML = `
+            <td>
+              <div class="user-info">
+                <div class="user-avatar">${(user.full_name || 'U').charAt(0).toUpperCase()}</div>
+                <div class="user-details">
+                  <div class="name">${user.full_name || "-"}</div>
+                  <div class="meta">ID: ${user.id}</div>
+                </div>
+              </div>
+            </td>
+            <td>${user.email}</td>
+            <td>${createRoleBadge(user.role)}</td>
+            <td>
+              <select class="role-select" id="role-select-${user.id}" ${controlsDisabled ? 'disabled' : ''}>
+                <option value="user" ${user.role === 'user' ? 'selected' : ''}>User</option>
+                <option value="moderator" ${user.role === 'moderator' ? 'selected' : ''}>Moderator</option>
+              </select>
+            </td>
+            <td>
+              <button class="action-button" onclick="updateUserRole('${user.id}')" ${controlsDisabled ? 'disabled' : ''}>حفظ</button>
+            </td>
+          `;
+          usersTableBody.appendChild(row);
+      });
+  }
+
+  async function loadUsers() {
+    const token = localStorage.getItem("token");
+    if (!token) { redirectToLogin(); return; }
+    
+    usersTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;"><i class="fas fa-spinner fa-spin"></i> جارٍ التحميل...</td></tr>';
+    try {
+      const res = await fetch(`${API_BASE_URL}/get-users`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (res.status === 401) { redirectToLogin("انتهت صلاحية الجلسة."); return; }
+      if (!res.ok) throw new Error("فشل في جلب قائمة المستخدمين.");
+
+      const users = await res.json();
+      allUsers = Array.isArray(users) ? users : [];
+      
+      displayUsers(allUsers);
+      updateStatistics(allUsers);
+
+    } catch (err) {
+      usersTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:red;">${err.message}</td></tr>`;
+    }
+  }
+
+  async function updateUserRole(userId) {
+    const token = localStorage.getItem("token");
+    const newRole = document.getElementById(`role-select-${userId}`).value;
+    
+    try {
+      const res = await fetch(`${API_BASE_URL}/update-role/${userId}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ role: newRole })
+      });
+      
+      if(res.status === 401) { redirectToLogin(); return; }
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.msg || "فشل في تحديث الدور.");
+      
+      showNotification(data.msg || "تم تحديث الدور بنجاح.");
+      loadUsers();
+
+    } catch (err) {
+      showNotification(err.message, true);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      redirectToLogin("غير مصرح لك بالدخول.");
+      return;
+    }
+    loadUsers();
+    searchInput.addEventListener('input', () => {
+        const query = searchInput.value.toLowerCase().trim();
+        const filteredUsers = allUsers.filter(user => 
+            user.full_name?.toLowerCase().includes(query) || 
+            user.email?.toLowerCase().includes(query)
+        );
+        displayUsers(filteredUsers);
+    });
+  });
+
+  document.getElementById('logout-link')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    redirectToLogin('تم تسجيل الخروج.');
+  });
+  
+  window.loadUsers = loadUsers;
+  window.updateUserRole = updateUserRole;
+</script>
+
+</body>
+</html>

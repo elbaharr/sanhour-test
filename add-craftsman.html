@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة صنايعي | لوحة التحكم</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+</head>
+<body class="dashboard-page">
+
+<aside class="dashboard-sidebar">
+    <a href="index.html" class="logo">
+        <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+    </a>
+
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" class="active"><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html"><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+
+
+    <div class="logout-btn">
+        <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+    </div>
+</aside>
+
+<main class="dashboard-main">
+    <header class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <h1>اضافة الصنايعية</h1>
+            <p>اضافة صنايعي جديد في الموقع.</p>
+        </div>
+        <a href="view-craftsmen.html" class="btn"><i class="fas fa-arrow-left"></i> العودة لقائمة الصنايعية</a>
+    </header>
+
+    <div id="loading" class="loading-indicator" style="display: none;">
+        <i class="fas fa-spinner fa-spin"></i> جاري معالجة البيانات...
+    </div>
+
+    <div id="error-message" class="error-message" style="display: none;"></div>
+    <div id="success-message" class="success-message" style="display: none;"></div>
+
+    <div class="form-container">
+        <h2>نموذج إضافة صنايعي جديد</h2>
+        <form id="add-craftsman-form">
+            <div class="form-group">
+                <label for="craftsman-name">اسم الصنايعي</label>
+                <input type="text" id="craftsman-name" required>
+            </div>
+            <div class="form-group">
+                <label for="craftsman-profession">المهنة</label>
+                <select id="craftsman-profession" required>
+                    <option value="" disabled selected>اختر المهنة</option>
+                    <option value="كهربائي">كهربائي</option>
+                    <option value="سباك">سباك</option>
+                    <option value="نجار">نجار</option>
+                    <option value="حداد">حداد</option>
+                    <option value="نقاش">نقاش</option>
+                    <option value="other">أخرى (اكتب المهنة)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="other-profession-group" style="display: none;">
+                <label for="other-profession">اكتب المهنة</label>
+                <input type="text" id="other-profession" placeholder="مثلاً: فني تكييف">
+            </div>
+
+            <div class="form-group">
+                <label for="craftsman-phone">رقم الهاتف</label>
+                <input type="tel" id="craftsman-phone" required>
+            </div>
+            <div class="form-group">
+                <label for="craftsman-description">وصف مختصر (اختياري)</label>
+                <textarea id="craftsman-description" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="btn">إضافة الصنايعي</button>
+        </form>
+    </div>
+</main>
+
+<script>
+    // تعريف عنوان API
+    const apiURL = "http://localhost:5000";
+    
+    // دالة للتحقق من صلاحية التوكن
+    async function checkTokenValidity() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            return false;
+        }
+        
+        try {
+            const response = await fetch(`${apiURL}/user`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            return response.ok;
+        } catch (error) {
+            console.error("خطأ في التحقق من التوكن:", error);
+            return false;
+        }
+    }
+    
+    // دالة لعرض رسائل الخطأ
+    function showError(message) {
+        const errorElement = document.getElementById('error-message');
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+        document.getElementById('loading').style.display = 'none';
+        
+        // إخفاء رسالة الخطأ بعد 5 ثواني
+        setTimeout(() => {
+            errorElement.style.display = 'none';
+        }, 5000);
+    }
+    
+    // دالة لعرض رسائل النجاح
+    function showSuccess(message) {
+        const successElement = document.getElementById('success-message');
+        successElement.textContent = message;
+        successElement.style.display = 'block';
+        document.getElementById('loading').style.display = 'none';
+        
+        // إخفاء رسالة النجاح بعد 3 ثواني
+        setTimeout(() => {
+            successElement.style.display = 'none';
+        }, 3000);
+    }
+    
+    // دالة لإعادة توجيه المستخدم لصفحة تسجيل الدخول
+    function redirectToLogin(message) {
+        localStorage.removeItem('token');
+        alert(message || "يجب تسجيل الدخول أولاً.");
+        window.location.href = 'login.html';
+    }
+    
+    // التعامل مع حقل المهنة الأخرى
+    const professionSelect = document.getElementById("craftsman-profession");
+    const otherGroup = document.getElementById("other-profession-group");
+    const otherInput = document.getElementById("other-profession");
+
+    professionSelect.addEventListener("change", () => {
+        if (professionSelect.value === "other") {
+            otherGroup.style.display = "block";
+        } else {
+            otherGroup.style.display = "none";
+            otherInput.value = "";
+        }
+    });
+    
+    // دالة لإضافة صنايعي جديد
+    async function addCraftsman(formData) {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            redirectToLogin();
+            return;
+        }
+        
+        // إظهار مؤشر التحميل
+        document.getElementById('loading').style.display = 'block';
+        
+        try {
+            const response = await fetch(`${apiURL}/add-craftsmen`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            // التحقق من حالة الاستجابة
+            if (response.status === 401) {
+                document.getElementById('loading').style.display = 'none';
+                redirectToLogin("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.");
+                return;
+            }
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.msg || "حدث خطأ أثناء إضافة الصنايعي.");
+            }
+            
+            // إخفاء مؤشر التحميل
+            document.getElementById('loading').style.display = 'none';
+            
+            // عرض رسالة النجاح
+            showSuccess("تمت إضافة الصنايعي بنجاح!");
+            
+            // إعادة تعيين النموذج
+            document.getElementById('add-craftsman-form').reset();
+            
+            return data;
+        } catch (error) {
+            console.error("خطأ في إضافة الصنايعي:", error);
+            showError(`فشل إضافة الصنايعي: ${error.message}`);
+        }
+    }
+    
+    // معالجة تقديم النموذج
+    document.getElementById("add-craftsman-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        
+        // التحقق من صلاحية التوكن قبل الإرسال
+        const isTokenValid = await checkTokenValidity();
+        if (!isTokenValid) {
+            redirectToLogin("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.");
+            return;
+        }
+        
+        const name = document.getElementById("craftsman-name").value;
+        const profession = professionSelect.value === "other" ? otherInput.value : professionSelect.value;
+        const phone_number = document.getElementById("craftsman-phone").value;
+        const description = document.getElementById("craftsman-description").value;
+        
+        // التحقق من البيانات المدخلة
+        if (!name || !profession || !phone_number) {
+            showError("يرجى ملء جميع الحقول المطلوبة.");
+            return;
+        }
+        
+        // إرسال البيانات
+        await addCraftsman({ name, profession, phone_number, description });
+    });
+    
+    // عند تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', async () => {
+        // التحقق من صلاحية التوكن
+        const isTokenValid = await checkTokenValidity();
+        if (!isTokenValid) {
+            redirectToLogin();
+            return;
+        }
+    });
+    
+    // تسجيل الخروج
+    document.getElementById('logout-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        window.location.href = 'login.html';
+    });
+</script>
+
+</body>
+</html>

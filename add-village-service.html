@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة خدمة للقرية | لوحة التحكم</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+</head>
+<body class="dashboard-page">
+
+<aside class="dashboard-sidebar">
+    <a href="index.html" class="logo">
+        <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+    </a>
+
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"  ><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"  ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html" class="active" ><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"  ><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+
+    <div class="logout-btn">
+        <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+    </div>
+</aside>
+
+<main class="dashboard-main">
+    <header class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <h1>إضافة خدمة للقرية</h1>
+            <p>إضافة خدمة أو مؤسسة جديدة في الموقع.</p>
+        </div>
+        <a href="view-village-services.html" class="btn"><i class="fas fa-arrow-left"></i> العودة لخدمات القرية</a>
+    </header>
+
+    <div id="loading" class="loading-indicator" style="display: none;">
+        <i class="fas fa-spinner fa-spin"></i> جاري معالجة البيانات...
+    </div>
+
+    <div id="error-message" class="error-message" style="display: none;"></div>
+    <div id="success-message" class="success-message" style="display: none;"></div>
+
+    <div class="form-container">
+        <h2>نموذج إضافة خدمة جديدة</h2>
+        <form id="add-service-form">
+            <div class="form-group">
+                <label for="service-name">اسم الخدمة / المؤسسة</label>
+                <input type="text" id="service-name" required>
+            </div>
+            <div class="form-group">
+                <label for="service-type">نوع الخدمة</label>
+                <select id="service-type" required>
+                    <option value="" disabled selected>اختر نوع الخدمة</option>
+                    <option value="حكومية">حكومية</option>
+                    <option value="صحية">صحية</option>
+                    <option value="مرافق">مرافق</option>
+                    <option value="تعليم">تعليم</option>
+                    <option value="other">أخرى (اكتب النوع)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="other-type-group" style="display: none;">
+                <label for="other-type">اكتب النوع</label>
+                <input type="text" id="other-type" placeholder="مثلاً: جمعية خيرية">
+            </div>
+
+            <div class="form-group">
+                <label for="service-phone">رقم الهاتف</label>
+                <input type="tel" id="service-phone" required>
+            </div>
+            <div class="form-group">
+                <label for="service-address">العنوان</label>
+                <input type="text" id="service-address" required>
+            </div>
+            <div class="form-group">
+                <label for="service-notes">ملاحظات (اختياري)</label>
+                <textarea id="service-notes" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="btn">إضافة الخدمة</button>
+        </form>
+    </div>
+</main>
+
+<script>
+    const API_BASE_URL = "http://localhost:5000";
+    
+    // --- دوال مساعدة (Helper Functions) ---
+    function showMessage(type, message) {
+        const element = document.getElementById(`${type}-message`);
+        element.textContent = message;
+        element.style.display = 'block';
+        document.getElementById('loading').style.display = 'none';
+        
+        setTimeout(() => {
+            element.style.display = 'none';
+        }, type === 'success' ? 3000 : 5000);
+    }
+
+    function redirectToLogin(message) {
+        localStorage.removeItem('token');
+        alert(message || "يجب تسجيل الدخول أولاً.");
+        window.location.href = 'login.html';
+    }
+
+    async function checkTokenValidity() {
+        const token = localStorage.getItem('token');
+        if (!token) return false;
+        try {
+            const response = await fetch(`${API_BASE_URL}/user`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            return response.ok;
+        } catch (error) {
+            console.error("Token validation error:", error);
+            return false;
+        }
+    }
+
+    // --- منطق الصفحة ---
+    // التعامل مع حقل النوع الآخر
+    const serviceTypeSelect = document.getElementById("service-type");
+    const otherTypeGroup = document.getElementById("other-type-group");
+    const otherTypeInput = document.getElementById("other-type");
+
+    serviceTypeSelect.addEventListener("change", () => {
+        if (serviceTypeSelect.value === "other") {
+            otherTypeGroup.style.display = "block";
+        } else {
+            otherTypeGroup.style.display = "none";
+            otherTypeInput.value = "";
+        }
+    });
+    
+    // دالة لإضافة خدمة جديدة
+    async function addVillageService(formData) {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            redirectToLogin();
+            return;
+        }
+        
+        document.getElementById('loading').style.display = 'block';
+        
+        try {
+            // استخدام الـ Endpoint الصحيح لإضافة خدمة
+            const response = await fetch(`${API_BASE_URL}/public-services`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            if (response.status === 401) {
+                redirectToLogin("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.");
+                return;
+            }
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.msg || "حدث خطأ أثناء إضافة الخدمة.");
+            }
+            
+            showMessage("success", "تمت إضافة الخدمة بنجاح!");
+            document.getElementById('add-service-form').reset();
+            otherTypeGroup.style.display = "none";
+            
+        } catch (error) {
+            console.error("خطأ في إضافة الخدمة:", error);
+            showMessage("error", `فشل إضافة الخدمة: ${error.message}`);
+        }
+    }
+    
+    // معالجة تقديم النموذج
+    document.getElementById("add-service-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        
+        if (!await checkTokenValidity()) {
+            redirectToLogin("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مرة أخرى.");
+            return;
+        }
+        
+        const name = document.getElementById("service-name").value;
+        const service_type = serviceTypeSelect.value === "other" ? otherTypeInput.value : serviceTypeSelect.value;
+        const phone_number = document.getElementById("service-phone").value;
+        const address = document.getElementById("service-address").value;
+        const notes = document.getElementById("service-notes").value;
+        
+        if (!name || !service_type || !phone_number || !address) {
+            showMessage("error", "يرجى ملء جميع الحقول المطلوبة.");
+            return;
+        }
+        
+        await addVillageService({ name, service_type, phone_number, address, notes });
+    });
+    
+    // عند تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!await checkTokenValidity()) {
+            redirectToLogin();
+        }
+    });
+    
+    // تسجيل الخروج
+    document.getElementById('logout-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        window.location.href = 'login.html';
+    });
+</script>
+
+</body>
+</html>

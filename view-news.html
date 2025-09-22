@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة الأخبار | لوحة التحكم</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+          <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+  <style>
+    .loading {
+      text-align: center;
+      padding: 20px;
+      display: none;
+    }
+    .error-message {
+      color: #e74c3c;
+      background-color: #fadbd8;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      display: none;
+    }
+  </style>
+</head>
+<body class="dashboard-page">
+  <aside class="dashboard-sidebar">
+    <a href="index.html" class="logo">
+      <img src="img/logo.png" alt="شعار موقع سنهور البحرية" />
+    </a>
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html"><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html" class="active" ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html"><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+
+    <div class="logout-btn">
+      <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+    <header class="dashboard-header">
+      <h1>إدارة الأخبار</h1>
+      <p>عرض، تعديل، وحذف الأخبار المنشورة في الموقع.</p>
+    </header>
+
+    <div id="error-container" class="error-message"></div>
+
+    <a href="add-news.html" class="btn"><i class="fas fa-plus"></i> إضافة خبر جديد</a>
+
+    <div class="table-container">
+      <div id="loading" class="loading">
+        <p>جاري تحميل البيانات...</p>
+        <i class="fas fa-spinner fa-spin"></i>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>عنوان الخبر</th>
+            <th>تاريخ النشر</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="news-table-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    // تعريف عنوان API
+    const apiURL = 'http://localhost:5000';
+
+    // عرض رسالة خطأ
+    function showError(message, duration = 5000) {
+      const errorContainer = document.getElementById('error-container');
+      errorContainer.textContent = message;
+      errorContainer.style.display = 'block';
+
+      // إخفاء رسالة الخطأ بعد فترة زمنية
+      setTimeout(() => {
+        errorContainer.style.display = 'none';
+      }, duration);
+    }
+
+    // التحقق من صلاحية التوكن
+    async function checkTokenValidity() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        redirectToLogin();
+        return false;
+      }
+
+      try {
+        const response = await fetch(`${apiURL}/user`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.status === 401) {
+          redirectToLogin();
+          return false;
+        }
+
+        return true;
+      } catch (error) {
+        console.error('خطأ في التحقق من صلاحية التوكن:', error);
+        return true; // نفترض أن التوكن صالح في حالة وجود خطأ في الاتصال
+      }
+    }
+
+    // إعادة التوجيه إلى صفحة تسجيل الدخول
+    function redirectToLogin() {
+      localStorage.removeItem('token');
+      alert('انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.');
+      window.location.href = 'login.html';
+    }
+
+    // جلب الأخبار من الخادم
+    async function fetchNews() {
+      const loading = document.getElementById('loading');
+      const tableBody = document.getElementById('news-table-body');
+      
+      // التحقق من صلاحية التوكن
+      const isTokenValid = await checkTokenValidity();
+      if (!isTokenValid) return;
+
+      loading.style.display = 'block';
+      tableBody.innerHTML = '';
+
+      try {
+        const response = await fetch(`${apiURL}/get-news`);
+        
+        // التحقق من حالة الاستجابة
+        if (!response.ok) {
+          if (response.status === 401) {
+            redirectToLogin();
+            return;
+          }
+          throw new Error(`فشل في جلب الأخبار: ${response.status} ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+
+        // إخفاء مؤشر التحميل
+        loading.style.display = 'none';
+
+        if (!Array.isArray(data) || data.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="3">لا توجد أخبار حاليًا.</td></tr>';
+          return;
+        }
+
+
+        data.forEach((news) => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${news.title}</td>
+            <td>${new Date(news.date).toLocaleDateString('ar-EG')}</td>
+            <td>
+              <button class="action-btn btn-edit" onclick="editNews(${news.id})"><i class="fas fa-edit"></i> تعديل</button>
+              <button class="action-btn btn-delete" onclick="deleteNews(${news.id})"><i class="fas fa-trash"></i> حذف</button>
+            </td>
+          `;
+          tableBody.appendChild(row);
+        });
+      } catch (error) {
+        console.error('خطأ في جلب الأخبار:', error);
+        loading.style.display = 'none';
+        showError('حدث خطأ أثناء تحميل الأخبار. يرجى المحاولة مرة أخرى لاحقًا.');
+        tableBody.innerHTML = '<tr><td colspan="3">تعذر تحميل البيانات.</td></tr>';
+      }
+    }
+
+
+    async function deleteNews(id) {
+      const confirmDelete = confirm('هل أنت متأكد من حذف هذا الخبر؟');
+      if (!confirmDelete) return;
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        redirectToLogin();
+        return;
+      }
+
+      try {
+        const response = await fetch(`${apiURL}/delete-news/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.status === 401) {
+          redirectToLogin();
+          return;
+        }
+
+        const result = await response.json();
+
+        if (response.ok) {
+          alert('تم حذف الخبر بنجاح');
+          fetchNews(); 
+        } else {
+          showError(`فشل حذف الخبر: ${result.msg || 'حدث خطأ غير معروف'}`);
+        }
+      } catch (error) {
+        console.error('خطأ في حذف الخبر:', error);
+        showError('حدث خطأ أثناء محاولة حذف الخبر. يرجى المحاولة مرة أخرى لاحقًا.');
+      }
+    }
+
+    function editNews(id) {
+      window.location.href = `edit-news.html?id=${id}`;
+    }
+
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    }
+
+    // إضافة مستمع حدث لزر تسجيل الخروج
+    document.getElementById('logout-link').addEventListener('click', function(e) {
+      e.preventDefault();
+      logout();
+    });
+
+    // تنفيذ عند تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchNews();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل محل | لوحة التحكم</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+</head>
+<body class="dashboard-page">
+
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="logo">
+            <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+        </a>
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" ><i class="fas fa-tachometer-alt"></i> نظرة عامة</a>
+        <a href="view-craftsmen.html" ><i class="fas fa-screwdriver-wrench"></i> إدارة الصنايعية</a>
+        <a href="view-shops.html" class="active" ><i class="fas fa-store"></i> إدارة المحلات</a>
+        <a href="view-news.html"  ><i class="fas fa-newspaper"></i> إدارة الأخبار</a>
+        <a href="view-medical.html"><i class="fas fa-hospital"></i> إدارة الخدمات الطبية</a>
+        <a href="view-village-services.html"><i class="fas fa-concierge-bell"></i> إدارة الخدمات العامة</a>
+        <a href="view-messages.html"><i class="fas fa-envelope"></i> عرض الرسائل</a>
+        <a href="add-numbers.html"  ><i class="fas fa-phone"></i> إضافة رقم مهم</a>
+        <a href="view-users.html"><i class="fas fa-users"></i>  إدارة المستخدمين</a>
+        <a href="view-ad.html" ><i class="fas fa-bullhorn"></i>  إدارة الاعلانات</a>
+      </nav>
+        <div class="logout-btn">
+            <a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <h1>تعديل بيانات محل</h1>
+            <a href="view-shops.html" class="btn"><i class="fas fa-arrow-left"></i> العودة لقائمة المحلات</a>
+        </header>
+
+        <div id="loading" style="text-align:center; padding: 20px;">جاري تحميل البيانات...</div>
+        <div id="error-message" class="error-message" style="display: none;"></div>
+
+        <div class="form-container">
+            <form id="edit-shop-form" style="display:none;">
+                <div class="form-group">
+                    <label for="shop-name">اسم المحل</label>
+                    <input type="text" id="shop-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="shop-type">نوع النشاط</label>
+                    <input type="text" id="shop-type" required>
+                </div>
+                <div class="form-group">
+                    <label for="shop-phone">رقم الهاتف</label>
+                    <input type="tel" id="shop-phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="shop-address">العنوان</label>
+                    <input type="text" id="shop-address" required>
+                </div>
+                <button type="submit" class="btn">حفظ التعديلات</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const apiURL = "http://localhost:5000";
+        const form = document.getElementById("edit-shop-form");
+        const loading = document.getElementById("loading");
+        const errorDiv = document.getElementById("error-message");
+
+        // --- دوال مساعدة ---
+        function redirectToLogin(message) {
+            localStorage.removeItem("token");
+            alert(message || "الجلسة غير صالحة.");
+            window.location.href = "login.html";
+        }
+
+        async function checkTokenValidity() {
+            const token = localStorage.getItem("token");
+            if (!token) return false;
+            try {
+                const response = await fetch(`${apiURL}/user`, { headers: { 'Authorization': `Bearer ${token}` } });
+                return response.ok;
+            } catch {
+                return false;
+            }
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            loading.style.display = 'none';
+        }
+        
+        // --- دوال خاصة بالصفحة ---
+        async function fetchShopData(id, token) {
+            try {
+                // ✅ تم تصحيح الرابط هنا
+                const response = await fetch(`${apiURL}/get-shops`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.status === 401) redirectToLogin();
+                if (!response.ok) throw new Error('فشل في جلب البيانات');
+                const shops = await response.json();
+                return shops.find(s => s.id == id);
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        async function updateShop(id, data, token) {
+            try {
+                const response = await fetch(`${apiURL}/edit-shop/${id}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                if (response.status === 401) return redirectToLogin("انتهت الجلسة.");
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.msg || "خطأ في التحديث.");
+                return result;
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        // --- التشغيل ---
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!await checkTokenValidity()) return redirectToLogin();
+            
+            const token = localStorage.getItem("token");
+            const shopId = new URLSearchParams(window.location.search).get("id");
+            if (!shopId) {
+                alert("لم يتم تحديد مُعرّف المحل.");
+                window.location.href = "view-shops.html";
+                return;
+            }
+
+            try {
+                const shopData = await fetchShopData(shopId, token);
+                if (!shopData) throw new Error("لم يتم العثور على المحل.");
+
+                document.getElementById("shop-name").value = shopData.name;
+                document.getElementById("shop-type").value = shopData.type;
+                document.getElementById("shop-phone").value = shopData.phone_number;
+                document.getElementById("shop-address").value = shopData.address;
+
+                loading.style.display = 'none';
+                form.style.display = 'block';
+            } catch (error) {
+                showError(error.message);
+            }
+        });
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!await checkTokenValidity()) return redirectToLogin();
+
+            loading.style.display = 'block';
+            const shopId = new URLSearchParams(window.location.search).get("id");
+            const token = localStorage.getItem("token");
+
+            const payload = {
+                name: document.getElementById("shop-name").value.trim(),
+                type: document.getElementById("shop-type").value.trim(),
+                phone_number: document.getElementById("shop-phone").value.trim(),
+                address: document.getElementById("shop-address").value.trim()
+            };
+
+            try {
+                const result = await updateShop(shopId, payload, token);
+                alert(result.msg || "تم حفظ التعديلات بنجاح!");
+                window.location.href = "view-shops.html";
+            } catch (error) {
+                showError(`فشل التحديث: ${error.message}`);
+            }
+        });
+        
+        document.getElementById('logout-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>

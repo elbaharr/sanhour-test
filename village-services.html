@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خدمات القرية | سنهور البحرية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+            <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+
+
+    <style>
+      /* تم تعديل أسماء الكلاسات لتناسب الخدمات مع الحفاظ على نفس التنسيق */
+      .service-card {
+        display: flex;
+        align-items: flex-start;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px #0001;
+        margin-bottom: 18px;
+        padding: 18px;
+        transition: box-shadow 0.2s;
+      }
+      .service-card:hover {
+        box-shadow: 0 4px 16px #0002;
+      }
+      .service-icon {
+        font-size: 2.5rem;
+        color: #007bff; /* تم تغيير اللون ليتناسب مع الخدمات */
+        margin-left: 18px;
+      }
+      .service-info h3 {
+        margin: 0 0 8px 0;
+        font-size: 1.3rem;
+        color: #222;
+      }
+      .service-info p {
+        margin: 4px 0; /* زيادة المسافة بين الفقرات */
+        color: #444;
+        line-height: 1.6;
+      }
+      .service-info span {
+        color: #007bff; /* تم تغيير اللون */
+        font-weight: bold;
+      }
+      .service-actions {
+        margin-right: auto;
+        display: flex;
+        align-items: center;
+      }
+      .call-btn {
+        background: #28a745; /* لون أخضر للاتصال */
+        color: #fff;
+        padding: 7px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 1rem;
+        margin-right: 10px;
+        transition: background 0.2s;
+      }
+      .call-btn:hover {
+        background: #218838;
+      }
+    </style>
+</head>
+<body class="sub-page">
+
+<header id="main-header">
+        <nav class="container">
+             <a href="index.html" class="logo">
+                <img src="img/logo.png" alt="شعار موقع سنهور البحرية">
+            </a>
+            <ul class="nav-links">
+              <li><a href="index.html#services">الخدمات</a></li>
+              <li><a href="index.html#about">عن القرية</a></li>
+              <li><a href="news.html">آخر الأخبار</a></li>
+              <li><a href="craftsman.html">الصنايعية</a></li>
+              <li><a href="shops.html">المحلات</a></li>
+              <li><a href="contact.html">اتصل بنا</a></li>
+              <li><a href="register.html">تسجيل</a></li>
+              <li><a href="login.html">تسجيل الدخول</a></li>
+
+              <li><button id="theme-toggle" class="theme-toggle-btn"><i class="fas fa-moon"></i></button></li>
+            </ul>
+            <div class="menu-toggle"><i class="fas fa-bars"></i></div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="section-padding">
+            <div class="container">
+                <h2 class="section-title reveal">دليل خدمات القرية</h2>
+                <p class="section-subtitle reveal">اعثر على المؤسسات والمرافق الخدمية في قريتنا.</p>
+                
+                <div class="search-container reveal"><input type="text" id="search-input" placeholder="ابحث بالاسم أو نوع الخدمة..."></div>
+                
+                <div class="tabs-nav reveal">
+                    <button class="tab-btn active" data-target="#tab-gov">خدمات حكومية</button>
+                    <button class="tab-btn" data-target="#tab-health">خدمات صحية</button>
+                    <button class="tab-btn" data-target="#tab-facilities">مرافق عامة</button>
+                    <button class="tab-btn" data-target="#tab-education">تعليم</button>
+                    <button class="tab-btn" data-target="#tab-others">خدمات أخرى</button>
+                </div>
+
+                <div class="tabs-content">
+                    <div id="tab-gov" class="tab-pane active">
+                        <div class="cards-container"><p>جاري تحميل البيانات...</p></div>
+                    </div>
+                    <div id="tab-health" class="tab-pane">
+                        <div class="cards-container"><p>جاري تحميل البيانات...</p></div>
+                    </div>
+                    <div id="tab-facilities" class="tab-pane">
+                         <div class="cards-container"><p>جاري تحميل البيانات...</p></div>
+                    </div>
+                    <div id="tab-education" class="tab-pane">
+                        <div class="cards-container"><p>جاري تحميل البيانات...</p></div>
+                    </div>
+                    <div id="tab-others" class="tab-pane">
+                      <div class="cards-container"><p>جاري تحميل البيانات...</p></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer>
+      <div class="container">
+          <div class="footer-content">
+              <div class="footer-col">
+                  <h3>سنهور البحرية</h3>
+                  <p>دليلك الشامل لقرية سنهور البحرية.</p>
+              </div>
+              <div class="footer-col">
+                  <h3>روابط سريعة</h3>
+                  <ul>
+                      <li><a href="#services">خدماتنا</a></li>
+                      <li><a href="#about">عن القرية</a></li>
+                      <li><a href="news.html">الأخبار</a></li>
+                      <li><a href="contact.html">اتصل بنا</a></li>
+                  </ul>
+              </div>
+              <div class="footer-col">
+                  <h3>تواصل معنا</h3>
+                  <p><i class="fas fa-map-marker-alt"></i> سنهور البحرية، الفيوم، مصر</p>
+                  <p><i class="fas fa-phone"></i> 01127594310</p>
+                  <p><i class="fas fa-envelope"></i> aana1724@gmail.com</p>
+              </div>
+          </div>
+          <div class="footer-bottom">
+            <p>
+                جميع الحقوق محفوظة &copy; 2025 - موقع قرية سنهور البحرية <br>
+                تم التطوير بواسطة <a href="developer.html" style="color: #fff; text-decoration: underline;">عبدالرحمن محمد</a>
+            </p>
+        </div>
+      </div>
+  </footer>
+
+<script src="script.js"></script>
+<script>
+// تم تحديث الرابط والـ categories
+const API_URL = "http://localhost:5000/public-services";
+const CATEGORIES = {
+  "tab-gov": "حكومية",
+  "tab-health": "صحية",
+  "tab-facilities": "مرافق",
+  "tab-education": "تعليم",
+  "tab-others": "أخرى", // للخدمات التي لا تنتمي للتصنيفات المعروفة
+};
+
+// تم تحديث دالة إنشاء الكارت
+function createServiceCard({ name, service_type, address, phone_number, notes }) {
+  const phoneButton = phone_number ? `<a href="tel:${phone_number}" class="call-btn"><i class="fas fa-phone"></i> اتصال</a>` : '';
+  const searchableContent = `${name} ${service_type} ${address}`.toLowerCase();
+  
+  return `
+    <div class="service-card" data-search="${searchableContent}">
+      <div class="service-icon">
+        <i class="fas fa-building"></i>
+      </div>
+      <div class="service-info">
+        <h3>${name}</h3>
+        <p><span>النوع:</span> ${service_type}</p>
+        <p><span>العنوان:</span> ${address}</p>
+        ${notes ? `<p><span>ملاحظات:</span> ${notes}</p>` : ''}
+      </div>
+      <div class="service-actions">
+        ${phoneButton}
+      </div>
+    </div>
+  `;
+}
+
+// تم تحديث دالة تحميل وعرض البيانات
+async function loadServices() {
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error("فشل الاتصال بالخادم");
+    const data = await res.json();
+
+    let servicesArray;
+    if (Array.isArray(data)) {
+        servicesArray = data;
+    } else if (typeof data === 'object' && data !== null) {
+        servicesArray = Object.keys(data).map(key => ({ id: key, ...data[key] }));
+    } else {
+        throw new Error("تنسيق البيانات غير صالح");
+    }
+
+    // تفريغ كل التبويبات
+    Object.keys(CATEGORIES).forEach(id => {
+      document.querySelector(`#${id} .cards-container`).innerHTML = "";
+    });
+
+    if (servicesArray.length === 0) {
+      Object.keys(CATEGORIES).forEach(id => {
+        document.querySelector(`#${id} .cards-container`).innerHTML = "<p>لا توجد خدمات مسجلة حالياً.</p>";
+      });
+      return;
+    }
+
+    // توزيع الخدمات على التبويبات
+    servicesArray.forEach(service => {
+      const knownCategories = Object.values(CATEGORIES);
+      let containerId;
+
+      if (knownCategories.includes(service.service_type)) {
+        containerId = Object.entries(CATEGORIES).find(([key, value]) => service.service_type === value)?.[0];
+      } else {
+        containerId = "tab-others";
+      }
+      
+      const container = document.querySelector(`#${containerId} .cards-container`);
+      if (container) {
+        container.innerHTML += createServiceCard(service);
+      }
+    });
+
+  } catch (err) {
+    console.error("حدث خطأ أثناء تحميل البيانات", err);
+    document.querySelectorAll(".cards-container").forEach(c => {
+      c.innerHTML = `<p>حدث خطأ أثناء تحميل البيانات من الخادم.</p>`;
+    });
+  }
+}
+
+// الكود الخاص بالتبويبات والبحث يبقى كما هو
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn, .tab-pane").forEach(el => el.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelector(btn.dataset.target).classList.add("active");
+  });
+});
+
+document.getElementById("search-input").addEventListener("input", e => {
+  const value = e.target.value.toLowerCase().trim();
+  document.querySelectorAll(".service-card").forEach(card => {
+    card.style.display = card.dataset.search.includes(value) ? "flex" : "none";
+  });
+});
+
+window.addEventListener("DOMContentLoaded", loadServices);
+</script>
+
+</body>
+</html>
